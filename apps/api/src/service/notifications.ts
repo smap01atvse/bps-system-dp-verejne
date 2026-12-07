@@ -1,8 +1,9 @@
+import {MailContext,mailTemplate,publicAppUrl} from "./mail-template";
 import { randomUUID } from "node:crypto";
 import { Database } from "../database";
 import { serializable } from "../transaction";
 import { z } from "zod";
-export type Mail = { objectId: string; tenantId: string; kind: string; eventId: string };
+export type Mail = { objectId: string; tenantId: string; kind: string; eventId: string; context?:MailContext };
 export type Transport = (mail: Mail) => Promise<void>;
 export const mailConfig = z.object({
   MAIL_TENANT_ID: z.uuid(),
@@ -23,6 +24,7 @@ export function graphTransport(
     throw new Error(`MAIL_CONFIG_INVALID:${fields.join(',')}`);
   }
   const c = config.data;
+  const appUrl=publicAppUrl(env.APP_PUBLIC_URL,env.NODE_ENV==="production");
   return async (mail) => {
     if (mail.tenantId.toLowerCase() !== c.MAIL_TENANT_ID.toLowerCase())
       throw new Error("MAIL_RECIPIENT_TENANT_MISMATCH");
@@ -59,6 +61,7 @@ export function graphTransport(
     const address = z.email().safeParse(profile.data.mail);
     if (!address.success) throw new Error("MAIL_RECIPIENT_ADDRESS_MISSING");
     const recipient = address.data;
+    const template=mailTemplate(mail,appUrl);
     const response = await request(
       `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(c.MAIL_SENDER)}/sendMail`,
       {
@@ -69,16 +72,8 @@ export function graphTransport(
         },
         body: JSON.stringify({
           message: {
-            subject:
-              "BPS – " +
-              ({
-                MAJOR_FAULT: "Závažná závada",
-                REPAIR_RECORDED: "Výsledek opravy",
-              }[mail.kind] ?? "Provozní událost"),
-            body: {
-              contentType: "Text",
-              content: `V aplikaci BPS je nová událost ${mail.eventId}. Podrobnosti zobrazte po přihlášení v příslušné BPS.`,
-            },
+            subject: template.subject,
+            body: {contentType:"HTML",content:template.html},
             toRecipients: [{ emailAddress: { address: recipient } }],
           },
         }),
@@ -155,6 +150,14 @@ export async function dispatchNotifications(
         });
         return { suppressed: true as const };
       }
+      const event=await tx.notificationEvent.findUnique({where:{id:row.eventId}});
+      let context:MailContext|undefined;
+      if(event){
+        let sourceId='',summary='';
+        if(event.reviewId){const review=await tx.reportReview.findUnique({where:{id:event.reviewId}});if(review){sourceId=review.inspectionId;const items=JSON.parse(review.assessmentsJson) as {outcome:string;serviceMode:string}[];summary=`Potvrzené závažné závady vyžadující servis: ${items.filter(i=>i.outcome==='MAJOR'&&i.serviceMode!=='NONE').length}.`;}}
+        else if(event.serviceInspectionId){sourceId=event.serviceInspectionId;const items=await tx.serviceInspectionItem.findMany({where:{serviceInspectionId:sourceId}});summary=`Opraveno: ${items.filter(i=>i.repaired).length}/${items.length}. Neopravené případy zůstávají k vyřešení.`;}
+        if(sourceId)context={plantId:plant.id,plantName:plant.name,timeZone:plant.timeZone,occurredAt:event.createdAt.toISOString(),sourceId,summary};
+      }
       const token = randomUUID(),
         attempt = row.attempts + 1;
       await tx.notificationDelivery.update({
@@ -171,6 +174,7 @@ export async function dispatchNotifications(
         row,
         objectId: user.objectId,
         tenantId: user.tenantId,
+        context,
         attempt,
         token,
       };
@@ -184,6 +188,7 @@ export async function dispatchNotifications(
       await send({
         objectId: claimed.objectId,
         tenantId: claimed.tenantId,
+        context:claimed.context,
         kind: claimed.row.kind,
         eventId: claimed.row.eventId,
       });

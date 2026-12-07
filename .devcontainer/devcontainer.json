@@ -1,5 +1,5 @@
 {
-  "name": "BPS Linux \u2014 SQL Server remote or local x64",
+  "name": "BPS I4 Linux \u2014 SQL Server remote or local x64",
   "dockerComposeFile": "../compose.yaml",
   "service": "app",
   "workspaceFolder": "/workspace",

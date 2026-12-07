@@ -1,0 +1,25 @@
+{
+  "measuredAtDate": "2026-12-06",
+  "timezone": "Europe/Prague",
+  "node": "v24.22.3",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpuModel": "AMD EPYC 9V45 96-Core Processor",
+  "visibleLogicalCpus": 9,
+  "environment": "shared virtual execution environment; no dedicated CPU quota guarantee",
+  "archiveSha256": "808a87bb8908fbcd25d43681d9d06e57075260f2151d7afe422f549c4b8589b4",
+  "lockSha256": "acf824ca2d5be5cc9b9ec621850616d09e35f3c954dfd5a79c8be3e1280d4898",
+  "sourceFocus": "BPS_I4_source",
+  "sqlServerAvailable": false,
+  "dockerAvailable": false,
+  "browserFixtureBuild": "Vite production build, synthetic API; different entry point from production login app",
+  "networkEmulation": {
+    "latencyMs": 20,
+    "downMbps": 10,
+    "upMbps": 2
+  },
+  "uiMeasuredRuns": 100,
+  "exportRunsPerScenario": 20,
+  "aggregationRunsPerScenario": 10,
+  "warmupsPerScenario": 2,
+  "percentileDefinition": "nearest-rank: sorted[ceil(p*n)-1]"
+}

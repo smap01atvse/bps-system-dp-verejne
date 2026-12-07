@@ -1,0 +1,56 @@
+[
+  {
+    "file": "export-MATRIX-1000-31.xlsx",
+    "zipCrc": "passed",
+    "xml": "passed",
+    "detailRowsIncludingHeader": 1001
+  },
+  {
+    "file": "export-MATRIX-20000-365.xlsx",
+    "zipCrc": "passed",
+    "xml": "passed",
+    "detailRowsIncludingHeader": 20001
+  },
+  {
+    "file": "export-MATRIX-5000-31.xlsx",
+    "zipCrc": "passed",
+    "xml": "passed",
+    "detailRowsIncludingHeader": 5001
+  },
+  {
+    "file": "export-DETAIL-5000-31.xlsx",
+    "zipCrc": "passed",
+    "xml": "passed",
+    "detailRowsIncludingHeader": 5001
+  },
+  {
+    "file": "export-MATRIX-20000-31.xlsx",
+    "zipCrc": "passed",
+    "xml": "passed",
+    "detailRowsIncludingHeader": 20001
+  },
+  {
+    "file": "export-MATRIX-100-31.xlsx",
+    "zipCrc": "passed",
+    "xml": "passed",
+    "detailRowsIncludingHeader": 101
+  },
+  {
+    "file": "export-DETAIL-20000-31.xlsx",
+    "zipCrc": "passed",
+    "xml": "passed",
+    "detailRowsIncludingHeader": 20001
+  },
+  {
+    "file": "export-DETAIL-1000-31.xlsx",
+    "zipCrc": "passed",
+    "xml": "passed",
+    "detailRowsIncludingHeader": 1001
+  },
+  {
+    "file": "export-DETAIL-100-31.xlsx",
+    "zipCrc": "passed",
+    "xml": "passed",
+    "detailRowsIncludingHeader": 101
+  }
+]

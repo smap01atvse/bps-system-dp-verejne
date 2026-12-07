@@ -1,3 +1,4 @@
+import { verifyReportingSql } from "./reporting-sql";
 import { verifyServiceSql } from "./service-sql";
 import { verifyFieldworkSql } from "./fieldwork-sql";
 import { verifyScheduleExceptionsSql } from "./schedule-exceptions-sql";
@@ -100,6 +101,7 @@ test("SQL Server: migration integrity and simultaneous bootstrap", async () => {
     await verifyScheduleExceptionsSql(db, identity);
     await verifyFieldworkSql(db, identity);
     await verifyServiceSql(db, identity);
+    await verifyReportingSql(db, identity);
     await verifyRuntimeSql(db);
     await verifyDomainSql(db, identity);
   } finally {

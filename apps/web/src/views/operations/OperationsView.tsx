@@ -1,3 +1,5 @@
+import {ReportingPage} from "../../features/reporting/ReportingPage";
+import {Notices} from "../../features/reporting/Notices";
 import { ServiceInspectionHistory } from "../../features/service/ServiceInspectionHistory";
 import { AuditPage } from "../../features/audit/AuditPage";
 import { InspectionsPage } from "../../features/inspections/InspectionsPage";
@@ -20,7 +22,9 @@ export type OperationsTab =
   | "plants"
   | "locations"
   | "readings"
-  | "audit";
+  | "audit"
+  | "reporting"
+  | "notices";
 export function OperationsView({
   me,
   plants,
@@ -30,6 +34,7 @@ export function OperationsView({
   busy,
   error,
   reload,
+  initialServiceId,
 }: {
   me: Me;
   plants: Plant[];
@@ -39,6 +44,7 @@ export function OperationsView({
   busy: boolean;
   error: string;
   reload: () => void;
+  initialServiceId?:string;
 }) {
   const admin = me.roleCode === "ADMIN";
   const manager = admin || me.roleCode === "MANAGER";
@@ -50,6 +56,8 @@ export function OperationsView({
         Správa kontrol a reportů
       </h1>
       <OperationsNavigation roleCode={me.roleCode} tab={tab} setTab={setTab} />
+      {tab === "reporting" && ["ADMIN","MANAGER","SUPERVISOR"].includes(me.roleCode) && <ReportingPage key={plantId} plantId={plantId} timeZone={plants.find(p=>p.id===plantId)?.timeZone} canExport={manager}/>}
+      {tab === "notices" && <Notices key={plantId} plantId={plantId} timeZone={plants.find(p=>p.id===plantId)?.timeZone} manage/>}
       {tab === "users" && manager && (
         <UsersPage key={plantId} me={me} plants={plants} plantId={plantId} />
       )}
@@ -79,7 +87,7 @@ export function OperationsView({
       {tab === "tasks" && (
         <TasksPage key={plantId} plantId={plantId} canManage={canManage} />
       )}
-      {tab === "faults" && <ServiceInspectionHistory key={plantId} plantId={plantId} plantName={plants.find(p=>p.id===plantId)?.name} timeZone={plants.find(p=>p.id===plantId)?.timeZone}/>}
+      {tab === "faults" && <ServiceInspectionHistory initialId={initialServiceId} key={plantId} plantId={plantId} plantName={plants.find(p=>p.id===plantId)?.name} timeZone={plants.find(p=>p.id===plantId)?.timeZone}/>}
       {tab === "inspections" && (
         <InspectionsPage key={plantId} plantId={plantId} canReview={me.roleCode!=="OPERATOR"} />
       )}

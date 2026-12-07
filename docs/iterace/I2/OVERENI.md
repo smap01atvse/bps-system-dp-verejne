@@ -17,6 +17,6 @@ Pro pilotní revizi je evidováno 66 API a 78 webových testů. Po opravě SQL p
 | Synchronizace | Výsledek se po návratu spojení uloží bez duplicity. |
 | Dokončení dne | Po odeslání se zobrazí závěrečná karta. |
 
-Postup spuštění je ve [společném návodu testování](../../spolecne/TESTOVANI.md). Čísla označují revize daného přírůstku. Společný návod v tomto balíčku platí pro kumulativní vydání I2.
+Postup spuštění je ve [společném návodu testování](../../spolecne/TESTOVANI.md). Čísla označují revize daného přírůstku; společný návod popisuje spuštění aktuálního vydání. Pro reprodukci historické verze je potřeba její odpovídající zdrojový kód a závislosti.
 
 [Průběžné výsledky](../../verification/prubezne-testovani.csv) · [Zpět na I2](README.md)

@@ -1,3 +1,4 @@
+import { reportingApi } from "./reporting-api";
 import { serviceApi } from "./service-api";
 import referenceUrl from "./fixtures/reference-device.jpg?url";
 import { galleryApi } from "./gallery-api";
@@ -75,6 +76,7 @@ const data = {
   ],
 };
 export async function api(path: string, init: RequestInit = {}) {
+  const reporting=await reportingApi(path,init);if(reporting.handled)return reporting.data;
   const service=await serviceApi(path,init);if(service.handled)return service.data;
   if (new URLSearchParams(location.search).get("gallery") === "1")
     return galleryApi(path, init);

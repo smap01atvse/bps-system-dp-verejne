@@ -154,7 +154,7 @@ test("audit scope rejects operators, foreign BPS and non-admin global queries", 
 test("production runtime principal check rejects db_owner, missing migration and deployment privileges", async () => {
   const { verifyRuntimeIdentity } = await import("../src/runtime-identity");
   const valid = {
-    serviceColumn: 24,
+    noticeColumn: 4, exportColumn: 64, serviceColumn: 24,
     serviceInspectionColumn:16,
     runtimeRole: 1,
     ownerRole: 0,

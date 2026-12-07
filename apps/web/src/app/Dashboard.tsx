@@ -1,3 +1,4 @@
+import {InspectionDetail} from "../features/inspections/InspectionDetail";
 import { ServiceInspectionsPage } from "../features/service/ServiceInspectionsPage";
 import { Outbox } from "../features/fieldwork/Outbox";
 import { useEffect, useState } from "react";
@@ -14,11 +15,16 @@ import {
   type TechnicalTab,
 } from "../views/technical/TechnicalView";
 export function Dashboard({ me }: { me: Me }) {
+  const [link]=useState(()=>new URLSearchParams(window.location.search));
+  const requestedPlant=link.get('plantId')??'';
+  const reportLink=link.get('reportId')??'';
+  const serviceLink=link.get('serviceInspectionId')??'';
+  const [openReport,setOpenReport]=useState(/^[0-9a-f-]{36}$/i.test(reportLink)?reportLink:undefined);
   const canOperate = me.roleCode !== "OPERATOR";
   const [view, setView] = useState<"technical" | "operations" | "service">(
     canOperate ? "operations" : "technical",
   );
-  const [operationsTab, setOperationsTab] = useState<OperationsTab>("tasks");
+  const [operationsTab, setOperationsTab] = useState<OperationsTab>(serviceLink?"faults":reportLink?"inspections":"tasks");
   const [technicalTab, setTechnicalTab] = useState<TechnicalTab>("daily-plan");
   const [plants, setPlants] = useState<Plant[]>(me.plants);
   const [plantId, setPlantId] = useState(me.plants[0]?.id ?? "");
@@ -31,7 +37,7 @@ export function Dashboard({ me }: { me: Me }) {
     setError("");
     void listPlants()
       .then((p) => {
-        if (alive) setPlants(p);
+        if (alive) {setPlants(p);if(requestedPlant&&p.some(x=>x.id===requestedPlant))setPlantId(requestedPlant);}
       })
       .catch((e) => {
         if (alive)
@@ -86,9 +92,11 @@ export function Dashboard({ me }: { me: Me }) {
             setTab={setOperationsTab}
             busy={busy}
             error={error}
+            initialServiceId={/^[0-9a-f-]{36}$/i.test(serviceLink)?serviceLink:undefined}
             reload={reload}
           />
         )}
+      {canOperate&&openReport&&plantId===requestedPlant&&<InspectionDetail id={openReport} close={()=>setOpenReport(undefined)}/>}
       </main>
     </>
   );

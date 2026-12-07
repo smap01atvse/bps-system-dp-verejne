@@ -23,8 +23,7 @@ test("I2: selected device gates results; lost connection survives reload and syn
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/?i2=1");
   await page.getByRole("button", { name: "Denní plán", exact: true }).click();
-  await page.getByRole("button", { name: "Přehled okruhu" }).click();
-  await page.getByRole("button", { name: "Vyplnit kontrolu" }).click();
+  await page.locator(".device-group > summary").first().click();
   await expect(
     page.getByRole("heading", { name: "Skenovat QR kód" }),
   ).toBeVisible();
@@ -37,6 +36,7 @@ test("I2: selected device gates results; lost connection survives reload and syn
   await expect(page.getByRole("alert")).toContainText("QR");
   await page.getByLabel("Náhradní zadání kódu ze štítku").fill("VYS00001");
   await page.getByRole("button", { name: "Ověřit kód" }).click();
+  await page.locator(".task-row").first().click();
   await page.getByRole("radio", { name: "Informace", exact: true }).check();
   await page
     .getByLabel("Komentář (povinný)")
@@ -67,9 +67,9 @@ test("I2: an automatic live camera stream unlocks the device and an unsaved form
   await virtualCamera(page);
   await page.goto("/?i2=1");
   await page.getByRole("button", { name: "Denní plán", exact: true }).click();
-  await page.getByRole("button", { name: "Přehled okruhu" }).click();
-  await page.getByRole("button", { name: "Vyplnit kontrolu" }).click();
+  await page.locator(".device-group > summary").first().click();
   await expect(page.locator(".qr-scanner input[type=file]")).toHaveCount(0);
+  await page.locator(".task-row").first().click();
   await page.getByRole("radio", { name: "Informace", exact: true }).check();
   await page
     .getByLabel("Komentář (povinný)")
@@ -101,8 +101,7 @@ test("I2: an automatic live camera stream unlocks the device and an unsaved form
     .toBe(true);
   await page.reload();
   await page.getByRole("button", { name: "Denní plán", exact: true }).click();
-  await page.getByRole("button", { name: "Přehled okruhu" }).click();
-  await page.getByRole("button", { name: "Vyplnit kontrolu" }).click();
+  await page.locator(".task-row").first().click();
   await expect(page.getByLabel("Komentář (povinný)")).toHaveValue(
     "Rozepsaný formulář bez odeslání",
   );
@@ -117,13 +116,13 @@ test("I2: photos are staged, a failed upload preserves the form, and Save upload
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/?i2=1");
   await page.getByRole("button", { name: "Denní plán", exact: true }).click();
-  await page.getByRole("button", { name: "Přehled okruhu" }).click();
-  await page.getByRole("button", { name: "Vyplnit kontrolu" }).click();
+  await page.locator(".device-group > summary").first().click();
   await page
     .getByText("Zadat kód ze štítku", { exact: true })
     .click();
   await page.getByLabel("Náhradní zadání kódu ze štítku").fill("VYS00001");
   await page.getByRole("button", { name: "Ověřit kód" }).click();
+  await page.locator(".task-row").first().click();
   await page.getByRole("radio", { name: "Bez závady", exact: true }).check();
   await page
     .getByLabel("Vložit fotografie ze složky", { exact: true })
@@ -149,9 +148,8 @@ test("I2: photos are staged, a failed upload preserves the form, and Save upload
   ).toBeNull();
   await page.evaluate(() => sessionStorage.removeItem("fixture-photo-failure"));
   await page.getByRole("button", { name: "Uložit koncept výsledku" }).click();
-  await expect(
-    page.getByRole("button", { name: "Upravit výsledek" }),
-  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".task-row")).toContainText("Bez závady");
   expect(
     await page.evaluate(
       () => JSON.parse(sessionStorage.getItem("fixture-photos") ?? "[]").length,
@@ -162,7 +160,7 @@ test("I2: photos are staged, a failed upload preserves the form, and Save upload
       JSON.parse(sessionStorage.getItem("fixture-save-order") ?? "[]"),
     ),
   ).toEqual(["photo", "result"]);
-  await page.getByRole("button", { name: "Upravit výsledek" }).click();
+  await page.locator(".task-row").first().click();
   await page
     .getByRole("button", { name: /Zvětšit fotografii kontroly/ })
     .click();
@@ -175,8 +173,7 @@ test("I2: QR framing and photo/history composition stay usable on tablet and pho
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto("/?i2=1&photos=1");
   await page.getByRole("button", { name: "Denní plán", exact: true }).click();
-  await page.getByRole("button", { name: "Přehled okruhu" }).click();
-  await page.getByRole("button", { name: "Vyplnit kontrolu" }).click();
+  await page.locator(".device-group > summary").first().click();
   await expect(
     page.getByRole("heading", { name: "Skenovat QR kód" }),
   ).toBeVisible();
@@ -189,6 +186,7 @@ test("I2: QR framing and photo/history composition stay usable on tablet and pho
     .click();
   await page.getByLabel("Náhradní zadání kódu ze štítku").fill("VYS00001");
   await page.getByRole("button", { name: "Ověřit kód" }).click();
+  await page.locator(".task-row").first().click();
   await page.getByRole("radio", { name: "Informace", exact: true }).check();
   await page.getByLabel("Komentář (povinný)").fill("Stroj je demontován.");
   await expect(

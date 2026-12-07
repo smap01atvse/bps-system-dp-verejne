@@ -1,18 +1,21 @@
-# Společné příručky pro I3
+# Společné příručky
 
-Tyto návody platí pro stav na konci iterace I3.
+Tyto dokumenty popisují aktuální kumulativní vydání I4. Vývoj a výsledky jednotlivých přírůstků jsou v adresářích [I1](../iterace/I1/README.md), [I2](../iterace/I2/README.md), [I3](../iterace/I3/README.md) a [I4](../iterace/I4/README.md).
 
-| Dokument | Obsah |
+| Příručka | Obsah |
 |---|---|
-| [ARCHITEKTURA.md](ARCHITEKTURA.md) | Členění a datové toky |
-| [DATABAZE.md](DATABAZE.md) | Model, integrita a migrace |
-| [VYVOJ.md](VYVOJ.md) | Lokální prostředí |
-| [UZIVATELSKA_PRIRUCKA.md](UZIVATELSKA_PRIRUCKA.md) | Práce uživatele |
-| [TESTOVANI.md](TESTOVANI.md) | Příkazy a výsledky |
-| [NASAZENI.md](NASAZENI.md) | Nasazení a provoz |
-| [BEZPECNOST.md](BEZPECNOST.md) | Identita a přístup |
-| [ENTRA_SETUP.md](ENTRA_SETUP.md) | Nastavení přihlášení |
-| [OBNOVA.md](OBNOVA.md) | Provozní postup obnovy |
-| [GRAPH_MAIL_I3.md](GRAPH_MAIL_I3.md) | E-mailová oznámení přes Graph |
+| [Architektura](ARCHITEKTURA.md) | Komponenty a členění zdrojů |
+| [Databáze](DATABAZE.md) | Model, integrita a všechny migrace |
+| [Vývoj](VYVOJ.md) | Dev Container a lokální databáze |
+| [Nasazení](NASAZENI.md) | Ubuntu, nginx a workery |
+| [Testování](TESTOVANI.md) | Spuštění a souhrn testů |
+| [Uživatelská příručka](UZIVATELSKA_PRIRUCKA.md) | Pracovní postupy aktuální aplikace |
+| [Rozhraní](UI_KURICOVA.md) | Grafický návrh a jeho ověřování |
+| [Bezpečnost](BEZPECNOST.md) | Identita, oprávnění a ochrana dat |
+| [Entra ID](ENTRA_SETUP.md) | Registrace a přihlášení |
+| [E-mail](GRAPH_MAIL_I3.md) | Události, příjemci a Graph |
+| [SharePoint](integrace/SHAREPOINT.md) | Konfigurace a přenos exportů |
+| [Obnova](OBNOVA.md) | Provozní postup obnovy databáze |
+| [Verze a data](HISTORIE.md) | Význam dat a práce s vydáními |
 
-[Zpět na úvod](../README.md)
+[Úvod dokumentace](../README.md)

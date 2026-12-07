@@ -4,11 +4,13 @@ import { setTimeout } from "node:timers/promises";
 export async function serializable<T>(
   db: PrismaClient,
   operation: (tx: Prisma.TransactionClient) => Promise<T>,
+  timeoutMs = 5000,
 ): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await db.$transaction(operation, {
         isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        timeout: timeoutMs,
       });
     } catch (error) {
       if (

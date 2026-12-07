@@ -1,4 +1,4 @@
-name: bps-development
+name: bps-i4-development
 services:
   app:
     build:

@@ -1,3 +1,4 @@
+import {Notices} from "../../features/reporting/Notices";
 import { DailyPlanPage } from "../../features/executions/DailyPlanPage";
 import { InspectionsPage } from "../../features/inspections/InspectionsPage";
 import { ReadingsPage } from "../../features/readings/ReadingsPage";
@@ -30,7 +31,6 @@ export function TechnicalView({
           {(
             [
               ["daily-plan", "Denní plán"],
-              ["inspections", "Historie kontrol"],
               ["readings", "Historie motohodin"],
             ] as const
           ).map(([key, label]) => (
@@ -45,6 +45,7 @@ export function TechnicalView({
           ))}
         </nav>
       </div>
+      {tab === "daily-plan" && <Notices key={`notices-${plantId}`} plantId={plantId} timeZone={timeZone}/>}
       {tab === "daily-plan" && (
         <DailyPlanPage
           key={plantId}

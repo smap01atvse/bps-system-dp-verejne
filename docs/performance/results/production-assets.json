@@ -1,0 +1,32 @@
+[
+  {
+    "name": "redirect-DaA4AZHe.js",
+    "bytes": 1330,
+    "gzipBytes": 844
+  },
+  {
+    "name": "qr-D5j-mIb1.js",
+    "bytes": 454286,
+    "gzipBytes": 116185
+  },
+  {
+    "name": "modulepreload-polyfill-B5Qt9EMX.js",
+    "bytes": 711,
+    "gzipBytes": 401
+  },
+  {
+    "name": "msal-DI7TUrQY.js",
+    "bytes": 274321,
+    "gzipBytes": 69520
+  },
+  {
+    "name": "main-DH4C5mb3.css",
+    "bytes": 51026,
+    "gzipBytes": 10513
+  },
+  {
+    "name": "main-Bc6QDT1L.js",
+    "bytes": 364822,
+    "gzipBytes": 107742
+  }
+]

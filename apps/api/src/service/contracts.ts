@@ -23,6 +23,7 @@ export const reviewInput = z
 export const serviceQuery = z
   .object({
     plantId: id,
+    inspectionId:id.optional(),
     page: z.coerce.number().int().min(1).max(1000000).optional(),
   })
   .strict();
@@ -50,6 +51,6 @@ export const serviceContracts = [
  {operationId:"reviewReport",method:"post",path:"/inspections/{id}/reviews",body:reviewInput,response:z.object({id})},
  {operationId:"listServiceCases",method:"get",path:"/service-cases",query:plantQuery,response:z.array(caseView)},
  {operationId:"submitServiceInspection",method:"post",path:"/service-inspections",body:inspectionSubmit,response:z.object({id})},
- {operationId:"listServiceInspections",method:"get",path:"/service-inspections",query:serviceQuery.pick({plantId:true,page:true}),response:z.object({page:z.number(),total:z.number(),items:z.array(inspectionView)})},
+ {operationId:"listServiceInspections",method:"get",path:"/service-inspections",query:serviceQuery.pick({plantId:true,page:true,inspectionId:true}),response:z.object({page:z.number(),total:z.number(),items:z.array(inspectionView)})},
  {operationId:"listNotifications",method:"get",path:"/plants/{id}/notifications",response:z.array(z.object({id,eventId:id,kind:z.string(),state:z.string(),attempts:z.number(),lastError:z.string().nullable(),createdAt:z.string()}))},
 ] as const;

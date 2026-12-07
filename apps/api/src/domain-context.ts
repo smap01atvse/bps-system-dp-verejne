@@ -73,13 +73,14 @@ export async function domainTransaction<T>(
   identity: Identity,
   write: boolean,
   fn: (tx: Prisma.TransactionClient, actor: Actor) => Promise<T>,
+  timeoutMs=5000,
 ) {
   try {
     return await serializable(db, async (tx) => {
       if (write)
         await tx.$queryRaw`SELECT id FROM dbo.Bootstrap WITH (UPDLOCK,HOLDLOCK) WHERE id=1`;
       return fn(tx, await actorFor(tx, identity));
-    });
+    },timeoutMs);
   } catch (e) {
     if (
       e instanceof Prisma.PrismaClientKnownRequestError &&

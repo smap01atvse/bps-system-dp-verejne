@@ -3,3 +3,4 @@ I1,2026-06-22,2026-07-14,Zaverecna zaznamenana revize,49,26,6,,SQL integrace a u
 I2,2026-07-15,2026-07-28,Pilotni revize,66,78,,25,Po oprave integrace 1/1 a upgrade/rollback; browser: pocet scenaru v predavane I2 podle zdrojoveho kodu; puvodne evidovanych 28 bez prilozeného protokolu nelze potvrdit; nejde o novy beh
 I3,2026-07-29,2026-08-14,Servisni revize,75,95,6,,Zakladni pruchod
 I3,2026-07-29,2026-08-14,Navazujici opravy,76,97,6,,Samostatna revize; nesčítat s předchozí
+I4,2026-08-17,2026-08-28,Kumulativni vydani,83,102,6,,SQL integrace 1/1 a upgrade/rollback po oprave aserce; browser viz samostatna regrese

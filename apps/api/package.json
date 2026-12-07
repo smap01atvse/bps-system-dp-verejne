@@ -7,7 +7,7 @@
     "typecheck": "tsc --noEmit",
     "dev": "concurrently -k \"tsc --watch\" \"node --env-file=../../.env --watch dist/src/main.js\"",
     "start": "node dist/src/main.js",
-    "test": "npm run build && node --test dist/test/unit.test.js dist/test/api.test.js dist/test/auth.test.js dist/test/catalog.test.js dist/test/tasks.test.js dist/test/future-definition.test.js dist/test/executions.test.js dist/test/readings.test.js dist/test/workflow.test.js dist/test/security.test.js dist/test/fieldwork.test.js dist/test/service.test.js dist/test/report-service.test.js",
+    "test": "npm run build && node --test dist/test/unit.test.js dist/test/api.test.js dist/test/auth.test.js dist/test/catalog.test.js dist/test/tasks.test.js dist/test/future-definition.test.js dist/test/executions.test.js dist/test/readings.test.js dist/test/workflow.test.js dist/test/security.test.js dist/test/fieldwork.test.js dist/test/service.test.js dist/test/report-service.test.js dist/test/reporting.test.js",
     "test:integration": "npm run build && node --test dist/test/sql.integration.test.js"
   },
   "dependencies": {

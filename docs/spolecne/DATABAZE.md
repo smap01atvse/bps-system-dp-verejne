@@ -1,44 +1,65 @@
-# Databáze
+# Databáze a integrita dat
 
-Schéma je v `prisma/schema.prisma`, fyzická omezení také v SQL migracích. Prisma schéma samo nezachycuje všechny CHECK podmínky, triggery a filtrované indexy, proto se při nasazení používá `migrate deploy`.
+Aktuální schéma je definováno v `prisma/schema.prisma`, fyzická omezení také v SQL souborech `prisma/migrations/*/migration.sql`. Prisma schéma samo nevystihuje všechny CHECK podmínky, triggery ani filtrované unikátní indexy. Z tohoto důvodu se pro nasazování používá historie migrací, nikoli `prisma db push`.
 
-## Model a pravidla
+## Hlavní skupiny entit
 
-BPS vymezuje provozní rozsah. Zařízení může mít lokaci, kontrola spojuje zařízení s okruhem. Identita kontroly je oddělena od účinné verze. Okruh má časové přiřazení vykonavatele. Denní výkon a kontrolní výskyt uchovávají provozní den podle časové zóny BPS; technické časové záznamy se ukládají v UTC.
+| Oblast | Entity |
+|---|---|
+| Přístup | `Role`, `User`, `UserPlant`, `Bootstrap`, `AuditEvent` |
+| Provozní katalog | `Plant`, `Location`, `Device`, `TaskGroup`, `TaskGroupAssignment` |
+| Plánování | `Task`, `TaskVersion`, `TaskScheduleException` |
+| Provádění | `DailyGroupExecution`, `TaskOccurrence`, `InspectionResult`, `DeviceReading`, `Inspection` |
+| Práce v terénu | `DeviceVerification`, `FieldAttachment`, `DeviceDocument`, `SyncReceipt` |
+| Závady a servis | `ReportReview`, `ConfirmedFault`, `ServiceInspection`, `ServiceInspectionItem`, `NotificationEvent`, `NotificationDelivery`, `NotificationAttempt` |
+| Přehledy a integrace | `Notice`, `ExportArtifact`, `SharePointDelivery`, `SharePointAttempt` |
 
-Odeslaný report zachovává výsledky i potřebné údaje katalogu. Odečet motohodin má vlastní historii oprav. Audit a databázová omezení chrání dříve uložené záznamy. UUID je identifikátor; čas vzniku se zjišťuje z příslušného časového sloupce.
+BPS vymezuje provozní rozsah. Zařízení může mít lokaci; kontrola spojuje zařízení s okruhem. Zobrazení okruh–zařízení–kontrola v denním plánu není samostatnou vlastnickou vazbou zařízení na jediný okruh. Stabilní identita kontroly je oddělena od časově účinné verze. Přiřazení okruhu má vlastní historii. Provozní den vychází z časové zóny BPS; technické časové záznamy se ukládají v UTC. Denní výkon je vázán na oprávněného vykonavatele. Odeslaná inspekce zachovává snímek skutečného výsledku.
 
-Fotografie jsou uloženy binárně v `FieldAttachment.content`, dokumentace odkazem v `DeviceDocument.url`. `DeviceVerification` eviduje ověření zařízení a `SyncReceipt` chrání opakované požadavky před duplicitou.
+## Ochrana historie
 
-Hodnocení `ReportReview` je odděleno od původního výsledku. `ConfirmedFault` představuje potvrzenou závadu, `ServiceInspection` a položky uchovávají společné odeslání opravy. Události a pokusy o oznámení mají vlastní evidenci.
+Výsledky, odečty, revize posouzení a servisní pokusy se nemají přepisovat dodatečnou změnou katalogu. Motohodiny mají autoritativní odečet a samostatnou opravu s důvodem. Zrušení konceptu nepřepisuje historii odečtu. Posouzení reportu je odděleno od původního výsledku. Synchronizační potvrzení a stabilní identifikátory požadavků chrání před opakovaným zápisem. Zápisy více servisních položek jsou atomické. Audit změn je chráněn SQL triggerem a omezenou runtime rolí.
 
-## Migrační řada
+## Přehled současných migrací
 
-| Název | Datum v identifikátoru | Přírůstek |
-|---|---|---|
-| `202606230001_foundation` | 2026-06-23 | I1 |
-| `202606260002_domain` | 2026-06-26 | I1 |
-| `202606270003_assignment_history` | 2026-06-27 | I1 |
-| `202606290004_task_identity` | 2026-06-29 | I1 |
-| `202606290005_execution_start` | 2026-06-29 | I1 |
-| `202606290006_reading_exceptions` | 2026-06-29 | I1 |
-| `202606300007_execution_workflow` | 2026-06-30 | I1 |
-| `202607020008_retained_reading` | 2026-07-02 | I1 |
-| `202607060009_ui_catalog` | 2026-07-06 | I1 |
-| `202607080010_schedule_exceptions` | 2026-07-08 | I1 |
-| `202607090011_future_task_version_correction` | 2026-07-09 | I1 |
-| `202607190012_fieldwork` | 2026-07-19 | I2 |
-| `202608030013_report_service_inspections` | 2026-08-03 | I3 |
+Datum v tabulce vychází z identifikátoru adresáře migrace. Nejde o záznam okamžiku aplikování změny v konkrétní databázi.
 
-Na konci I3 obsahuje schéma 13 migrací. Datum uvedené v tabulce je součástí identifikátoru migrace. Přehled [migrací](../verification/migrace.csv) zahrnuje kontrolní součty.
+| Úplný název | Datum v identifikátoru | Iterace | Účel |
+|---|---|---|---|
+| `202606230001_foundation` | 23. 6. 2026 | I1 | Role, uživatelé, bootstrap, audit |
+| `202606260002_domain` | 26. 6. 2026 | I1 | Doménový model a vazby |
+| `202606270003_assignment_history` | 27. 6. 2026 | I1 | Historie přiřazení okruhů |
+| `202606290004_task_identity` | 29. 6. 2026 | I1 | Identita a verze kontrol |
+| `202606290005_execution_start` | 29. 6. 2026 | I1 | Zahájení výkonu |
+| `202606290006_reading_exceptions` | 29. 6. 2026 | I1 | Výjimky odečtů |
+| `202606300007_execution_workflow` | 30. 6. 2026 | I1 | Dokončení a odeslání |
+| `202607020008_retained_reading` | 2. 7. 2026 | I1 | Zachovaný odečet |
+| `202607060009_ui_catalog` | 6. 7. 2026 | I1 | Rozšíření katalogu a snímku reportu |
+| `202607080010_schedule_exceptions` | 8. 7. 2026 | I1 | Výjimky plánování |
+| `202607090011_future_task_version_correction` | 9. 7. 2026 | I1 | Oprava nepoužité budoucí definice |
+| `202607190012_fieldwork` | 19. 7. 2026 | I2 | QR, fotografie, dokumentace a synchronizace |
+| `202608030013_report_service_inspections` | 3. 8. 2026 | I3 | Hodnocení reportů, servis a oznámení |
+| `202608190014_reporting_notices_sharepoint` | 19. 8. 2026 | I4 | Přehledy, sdělení a SharePoint |
 
-## Aktualizace
+### Nasazení migrací
+
+Na nové databázi se aplikuje tato řada v pořadí 001–014. Na existující databázi se nejprve porovnají úplné názvy s evidencí Prisma. Příkazy se spouštějí v kořeni projektu s migračním připojením:
 
 ```bash
 env -u DATABASE_URL node --env-file=.env ./node_modules/prisma/build/index.js migrate status
 env -u DATABASE_URL node --env-file=.env ./node_modules/prisma/build/index.js migrate deploy
 ```
 
-Před aktualizací správce ověří cílovou DB, obnovitelnou zálohu a soulad již aplikovaných migrací s evidencí `_prisma_migrations`. Při nesouladu se nasazení zastaví a příčina se prověří na oddělené kopii DB. `db push` ani reset se na provozní data nepoužívají.
+Před nasazením správce ověří obnovitelnou zálohu a soulad již aplikovaných migrací s evidencí `_prisma_migrations`. Při nesouladu se nasazení zastaví a příčina se prověří na oddělené kopii DB. Na databázi s provozními daty se nepoužívá reset. Nové změny již sdíleného schématu patří do nové migrace.
 
-Úplné identifikátory migrací používané v `scripts/test-upgrade.mjs` musí odpovídat adresářům v `prisma/migrations`.
+Úplný přehled 14 migrací a jejich kontrolní součty SHA-256 jsou v [verification/migrace.csv](../verification/migrace.csv). Upgrade skript `scripts/test-upgrade.mjs` používá identifikátory odpovídající adresářům v `prisma/migrations`.
+
+## Historická provozní data
+
+Současná migrace 014 neimportuje původní SQLite data. Případný import musí pracovat s konzistentní kopií, datovým slovníkem a mapováním identit, stavů, časů a příloh. Původní provozní záznamy nelze označit za nové QR ověřené výkony. Analytický experiment je zpracován samostatně v diplomové práci. Provedení importu není v tomto repozitáři doloženo. Před importem je nutné ověřit počty, vazby, významy a kontrolní součty příloh.
+
+## Fotografie a exporty
+
+`FieldAttachment.content` obsahuje binární obrazová data v SQL. Exportní soubor je uložen v `ExportArtifact.data`; externí dokumentace má odkaz v `DeviceDocument.url`. Záloha databáze tedy zahrnuje uložené fotografie a exporty, nikoli automaticky obsah externích dokumentů. UUID slouží jako identifikátor, datum vzniku se zobrazuje z příslušného časového sloupce.
+
+Pro přípravu analýzy se používají skutečné provozní záznamy od 14. 7. 2026. Tento filtr se nesmí zaměnit s datem vytvoření DB nebo migrace. Jednorázový import historie je externí nástroj, ne nová obrazovka aplikace. V dodané SQLite kopii jsou obrazová data ve sloupci `Photos.Data` odstraněna; bez originálního zdroje je nelze obnovit. Chybějící fotografie se nesmějí nahradit umělým obsahem nebo označit za importované obrazové soubory.

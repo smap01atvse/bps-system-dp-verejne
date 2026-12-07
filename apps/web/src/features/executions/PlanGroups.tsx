@@ -12,7 +12,6 @@ const assignmentLabels = {
 export function PlanGroups({
   groups,
   starting,
-  open,
   openTask,
   scanDevice,
   selectedDevice,
@@ -139,7 +138,7 @@ export function PlanGroups({
               {!g.items.length && (
                 <p className="empty">Na tento den nejsou naplánované úkoly.</p>
               )}
-              <div className="group-actions">
+              {/* <div className="group-actions">
                 {(g.canStart || g.executionId) && (
                   <button
                     className="text-button"
@@ -147,13 +146,13 @@ export function PlanGroups({
                     onClick={() => open(g)}
                   >
                     {g.executionId
-                      ? "Přehled okruhu"
+                      ? ""
                       : starting
                         ? "Zahajuji…"
                         : "Zahájit okruh"}
                   </button>
                 )}
-              </div>
+              </div> */}
             </div>
           </details>
         );

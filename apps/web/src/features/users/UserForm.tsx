@@ -99,9 +99,6 @@ export function UserForm({
                     {p.name}
                   </label>
                 ))}
-              <small>
-                Administrátor má globální přístup; BPS mu nevybírejte.
-              </small>
             </div>
           )}
           {item && (

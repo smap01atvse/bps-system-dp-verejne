@@ -46,7 +46,6 @@ export function LateSubmissions({ plantId, actorId, today, submitted, onBusyChan
   }, [plantId, date, today, refresh]);
   return (
     <section aria-label="Pozdní odeslání dokončených okruhů">
-      <p>Vyberte den, ve kterém jste okruhy dokončili. Lze je pouze odeslat; výsledky minulého dne už nelze doplňovat. Dnešní kontroly vyplňujte samostatně v denním plánu.</p>
       <Field label="Den dokončených okruhů">
         <input type="date" required max={yesterday} value={date} disabled={sending} onChange={(e) => setDate(e.target.value)} />
       </Field>

@@ -265,7 +265,6 @@ export function ResultForm({
         )}
         {!outcome && (
           <p className="hint outcome-hint">
-            Výsledek zatím není zvolený. Vyberte stav odpovídající skutečnosti.
           </p>
         )}
         <h3 className="outcome-heading">

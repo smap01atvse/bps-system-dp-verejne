@@ -1,0 +1,23 @@
+[Unit]
+Description=BPS SharePoint export queue
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+User=bps
+Group=bps
+WorkingDirectory=/opt/bps/current
+EnvironmentFile=/etc/bps/runtime.env
+ExecStart=/usr/bin/node /opt/bps/current/apps/api/dist/src/reporting/dispatch.js
+TimeoutStartSec=15min
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+MemoryMax=512M
+StandardOutput=journal
+StandardError=journal

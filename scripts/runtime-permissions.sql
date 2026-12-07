@@ -72,3 +72,12 @@ DENY UPDATE, DELETE ON dbo.ServiceInspectionItem TO bps_runtime;
 
 GRANT INSERT ON dbo.NotificationEvent TO bps_runtime;
 DENY UPDATE, DELETE ON dbo.NotificationEvent TO bps_runtime;
+-- I4 reporting, notices and SharePoint delivery evidence (014).
+GRANT INSERT, UPDATE ON dbo.Notice TO bps_runtime;
+DENY DELETE ON dbo.Notice TO bps_runtime;
+GRANT INSERT ON dbo.ExportArtifact TO bps_runtime;
+DENY UPDATE, DELETE ON dbo.ExportArtifact TO bps_runtime;
+GRANT INSERT, UPDATE ON dbo.SharePointDelivery TO bps_runtime;
+DENY DELETE ON dbo.SharePointDelivery TO bps_runtime;
+GRANT INSERT ON dbo.SharePointAttempt TO bps_runtime;
+DENY UPDATE, DELETE ON dbo.SharePointAttempt TO bps_runtime;

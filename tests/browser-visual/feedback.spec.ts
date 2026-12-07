@@ -17,7 +17,8 @@ for(const width of [1280,390]) {
   await page.setViewportSize({width,height:950});await page.goto("/?late=1");
   await page.getByRole("button",{name:"Odeslat dříve dokončené okruhy",exact:true}).click();
   const dialog=page.getByRole("dialog");
-  await expect(dialog).toContainText("výsledky minulého dne už nelze doplňovat");
+  await expect(dialog).toHaveAccessibleName("Dříve dokončené okruhy");
+  await expect(dialog).toContainText("Pozdní odeslání: provozní den zůstane 2026-11-18");
   await expect(dialog.getByLabel("Den dokončených okruhů")).toHaveValue("2026-11-18");
   await dialog.getByRole("checkbox",{name:"Včera dokončená hala"}).check();
   await expect(dialog.getByRole("button",{name:/Vyplnit|Znovu otevřít/})).toHaveCount(0);

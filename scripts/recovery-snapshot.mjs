@@ -34,7 +34,7 @@ try {
     "InspectionResult",
     "DeviceVerification", "FieldAttachment", "DeviceDocument", "SyncReceipt",
     "ReportReview",
-    "ConfirmedFault", "ServiceInspection", "ServiceInspectionItem", "NotificationEvent", "NotificationDelivery", "NotificationAttempt",
+    "ConfirmedFault", "ServiceInspection", "ServiceInspectionItem", "Notice", "ExportArtifact", "SharePointDelivery", "SharePointAttempt", "NotificationEvent", "NotificationDelivery", "NotificationAttempt",
   ];
   const data = await db.$transaction(
     async (tx) => {

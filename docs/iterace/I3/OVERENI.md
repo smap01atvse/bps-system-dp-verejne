@@ -4,7 +4,7 @@
 
 ## Technické výsledky
 
-Servisní revize obsahuje 75 API, 95 webových a 6 provozních testů; po úpravách 76 API, 97 webových a 6 provozních. Jde o výsledky dvou revizí, které se nesčítají.
+Servisní revize obsahuje 75 API, 95 webových a 6 provozních testů: po úpravách 76 API, 97 webových a 6 provozních. Jde o výsledky dvou revizí, které se nesčítají.
 
 ## Pracovní scénáře
 
@@ -17,6 +17,6 @@ Servisní revize obsahuje 75 API, 95 webových a 6 provozních testů; po úprav
 | E-mail | Po opravě se oznámení doručuje do skutečné schránky. |
 | Opakování postupu | Technik jej po vysvětlení zopakuje samostatně. |
 
-Postup spuštění je ve [společném návodu testování](../../spolecne/TESTOVANI.md). Čísla označují revize daného přírůstku. Společný návod v tomto balíčku platí pro kumulativní vydání I3.
+Postup spuštění je ve [společném návodu testování](../../spolecne/TESTOVANI.md). Čísla označují revize daného přírůstku; společný návod popisuje spuštění aktuálního vydání. Pro reprodukci historické verze je potřeba její odpovídající zdrojový kód a závislosti.
 
 [Průběžné výsledky](../../verification/prubezne-testovani.csv) · [Zpět na I3](README.md)

@@ -9,11 +9,13 @@ export function OperationsNavigation({
   setTab: (tab: OperationsTab) => void;
 }) {
   const primary: [OperationsTab, string][] = [
+    ...(["ADMIN","MANAGER","SUPERVISOR"].includes(roleCode)?[["reporting","Přehledy a exporty"] as [OperationsTab,string]]:[]),
     ["tasks", "Seznam kontrol"],
     ["inspections", "Reporty"],
     ["faults", "Servisní inspekce"],
     ["task-groups", "Okruhy úkolů"],
     ["devices", "Zařízení"],
+    ["notices", "Provozní sdělení"],
   ];
   const additional: [OperationsTab, string][] = [
     ...(["ADMIN", "MANAGER"].includes(roleCode)

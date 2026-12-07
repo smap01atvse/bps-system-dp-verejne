@@ -28,7 +28,6 @@ export function TaskDefinitions({
       <ErrorMessage message={error} />
       {history ? (
         <>
-          <p>Účinnost je uvedena jako místní datum BPS ({history.timeZone}).</p>
           {history.versions.map((v) => (
             <article className="definition-card" key={v.id}>
               <h3>

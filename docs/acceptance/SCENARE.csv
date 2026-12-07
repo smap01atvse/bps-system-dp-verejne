@@ -4,3 +4,8 @@ I2,2026-07-15,2026-07-28,"QR, fotografie a dokumentace",Platný/neplatný QR a k
 I2,2026-07-15,2026-07-28,Offline obnova a synchronizace,Obnovení stránky a synchronizace bez duplicity potvrzeny,PROŠLO
 I3,2026-07-29,2026-08-14,Hodnocení a servisní inspekce,Základní průchod prošel; po vysvětlení opakování samostatně,PROŠLO PO VYSVĚTLENÍ
 I3,2026-07-29,2026-08-14,E-mail,První pokus neúspěšný; po opravě potvrzeno doručování,PROŠLO PŘI OPAKOVÁNÍ
+I4,2026-08-17,2026-08-28,Důležité provozní sdělení,Vytvoření a zobrazení pro operátory potvrzeno; agenda déle hledána,PROŠLO S PŘIPOMÍNKOU
+I4,2026-08-17,2026-08-28,Archivace sdělení,Zmizelo operátorovi i po obnovení stránky,PROŠLO
+I4,2026-08-17,2026-08-28,Přehledy a Excel,Ověřil servisní technik s dočasnou aplikační rolí Manažer; rozdíl exportů vyžadoval vysvětlení,PROŠLO S PŘIPOMÍNKOU
+I4,2026-08-17,2026-08-28,SharePoint,Soubor ve složce Servisní listy stažen a otevřen v Excelu,PROŠLO
+I4,2026-08-17,2026-08-28,E-mail,Doručování potvrzeno,PROŠLO

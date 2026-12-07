@@ -1,0 +1,20 @@
+import {performance} from 'node:perf_hooks';
+import {resolve} from 'node:path';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {project,requireProject,stats} from './common.mjs';
+const {reportingData}=requireProject(resolve(project,'apps/api/dist/src/reporting/data.js'));
+const n=Number(process.env.ROWS??1000),repeats=Number(process.env.REPEATS??10),origin=Date.parse('2026-07-14'),date=i=>new Date(origin+i*86400000);
+const reports=Array.from({length:Math.min(1000,Math.ceil(n/20))},(_,i)=>({id:'report-'+i,performerName:'Syntetický operátor '+i,businessDate:date(Math.floor(i/10))}));
+const sources=Array.from({length:n},(_,i)=>({id:'occurrence-'+i,taskId:'task-'+i%200,deviceId:'device-'+i%20,taskGroupId:'group-'+i%5,businessDate:date(Math.floor(i/200)),deviceName:'Syntetické zařízení',taskVersion:{name:'Pravidelná kontrola',unit:null},inspectionResult:{outcome:'MINOR',comment:'Syntetická závada',numericValue:null,deviceReading:null,observedAt:date(Math.floor(i/200)),receivedAt:date(Math.floor(i/200))},dailyGroupExecution:{inspectionId:reports[Math.floor(i/20)%reports.length].id,groupName:'Syntetický okruh'}}));
+const faults=sources.map((o,i)=>({id:'fault-'+i,occurrenceId:o.id,state:'OPEN'}));
+const services=Array.from({length:Math.min(1000,Math.ceil(n/20))},(_,i)=>({id:'service-'+i,actorName:'Syntetický technik',createdAt:date(Math.floor(i/10))}));
+const items=faults.map((f,i)=>({faultId:f.id,serviceInspectionId:services[Math.floor(i/20)%services.length].id,serviceMode:'INTERNAL',repaired:true,note:'Syntetická oprava'})),byId=new Map(sources.map(o=>[o.id,o]));
+let calls=0;
+const tx={inspection:{findMany:async()=>reports},taskOccurrence:{findMany:async q=>{calls++;return q.where.id?q.where.id.in.map(id=>byId.get(id)):sources}},reportReview:{findMany:async()=>[]},confirmedFault:{findMany:async()=>faults},serviceInspection:{findMany:async()=>services},serviceInspectionItem:{findMany:async()=>items}};
+const query={plantId:'synthetic',from:'2026-07-14',to:'2027-07-13'},plant={id:'synthetic',name:'Syntetická BPS',timeZone:'UTC'};
+for(let i=0;i<2;i++)await reportingData(tx,query,plant);
+const baseline=process.memoryUsage().rss,times=[];let value;
+for(let i=0;i<repeats;i++){value=undefined;global.gc?.();calls=0;const t=performance.now();value=await reportingData(tx,query,plant);times.push(performance.now()-t);assert.equal(value.rows.length,n);assert.equal(value.services.length,n);assert.equal(value.summary.documented,n);assert.equal(value.summary.repairedInPeriod,n)}
+const output={scenario:'aggregation-cpu-only',rows:n,reports:reports.length,faults:faults.length,serviceInspections:services.length,serviceItems:items.length,warmups:2,statisticsMs:stats(times),samplesMs:times,baselineRssMiB:baseline/1048576,processPeakRssMiB:process.resourceUsage().maxRSS/1024,taskOccurrenceCalls:calls,sqlIncluded:false,dataSource:'resolved synthetic objects, query execution and SQL transfer excluded'};
+const out=resolve(process.env.BPS_PERF_OUTPUT??'performance-results/aggregation');mkdirSync(out,{recursive:true});writeFileSync(resolve(out,`aggregation-${n}.json`),JSON.stringify(output,null,2));console.log(JSON.stringify({n,p95Ms:output.statisticsMs.p95,rssMiB:output.processPeakRssMiB}));

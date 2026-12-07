@@ -92,8 +92,6 @@ export function ReadingsPage({
           </button>
         }
       >
-        <details className="hint"><summary>Kdy použít samostatný odečet?</summary><p>Motohodiny zadané v kontrole se uloží i do této evidence. Stejný odečet nezadávejte znovu. Nový odečet zde slouží pro měření mimo kontrolu.</p></details>
-        <p className="hint">Časy jsou uvedeny v časové zóně BPS: {timeZone}.</p>
         <Field label="Zařízení pro odečty">
           <select
             value={deviceId}

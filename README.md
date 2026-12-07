@@ -1,12 +1,12 @@
-# Kontroly bioplynových stanic – Hodnocení závad a servis
+# Kontroly bioplynových stanic – Přehledy, exporty a provozní sdělení
 
 Zdrojový projekt `bps-system` k diplomové práci **Softwarové řešení pro podporu kontroly bioplynových stanic** (FIS VŠE, 2026). Aplikace vznikla pro potřeby společnosti EFG. Klient používá React a Vite, API NestJS a TypeScript, databázovou vrstvu Prisma ORM 6.19.3 a SQL Server / Azure SQL.
 
 ## Rozsah této verze
 
-Funkce I2 rozšiřuje hodnocení reportů, potvrzení závad, servisní inspekce a e-mailová oznámení přes Microsoft Graph.
+Funkce I3 rozšiřují manažerské přehledy, export do Excelu, předávání souborů na SharePoint a provozní sdělení. Součástí vydání jsou i následné úpravy rozhraní.
 
-Období iterace podle harmonogramu práce: 29. 7.–14. 8. 2026. Databázové schéma obsahuje migrace 001–013; poslední má identifikátor `202608030013_report_service_inspections`. Jejich úplné názvy a kontrolní součty jsou v [migrační evidenci](docs/verification/migrace.csv).
+Čtvrtá iterace je v práci vymezena obdobím 17.–28. 8. 2026. Závěrečné ověření v prosinci je popsáno samostatně. Databázové schéma obsahuje migrace 001–014; poslední má identifikátor `202608190014_reporting_notices_sharepoint`. Jejich úplné názvy a kontrolní součty jsou v [migrační evidenci](docs/verification/migrace.csv).
 
 ## První spuštění
 
@@ -63,10 +63,33 @@ Podrobný postup, instalace systémových závislostí pro Chromium a zaznamenan
 | `docs/` | Dokumentace, scénáře a výsledky ověřování |
 | `.github/workflows/` | Konfigurace automatizovaných kontrol CI |
 
+### Provozní konfigurace
+
+Konfigurace procesu API spravovaného pomocí PM2 je uložena v souboru `ecosystem.config.cjs`. Spouštěcí skript `ops/pm2-entry.cjs` načítá provozní nastavení ze samostatného souboru mimo repozitář.
+
+Adresář `ops/` dále obsahuje skript pro generování systemd služeb a časovačů workerů, skript pro kontrolu nastavení zálohování Azure SQL a automatizované testy provozní konfigurace. Testy lze pod Node.js 24 spustit příkazem `node --test ops/config.test.cjs` pod neprivilegovaným uživatelem.
+
 ## Dokumentace
 
-- [Rozcestník dokumentace](docs/README.md) a [popis iterace I3](docs/iterace/I3/README.md).
+- [Rozcestník dokumentace](docs/README.md) a [popis iterace I4](docs/iterace/I4/README.md).
 - [Architektura](docs/spolecne/ARCHITEKTURA.md), [databáze](docs/spolecne/DATABAZE.md), [bezpečnost](docs/spolecne/BEZPECNOST.md) a [uživatelská příručka](docs/spolecne/UZIVATELSKA_PRIRUCKA.md).
 - [Nasazení](docs/spolecne/NASAZENI.md), [obnova](docs/spolecne/OBNOVA.md), [výsledky technických zkoušek](docs/verification/README.md) a [uživatelské ověření](docs/acceptance/README.md).
+
+## Závěrečné ověření
+
+Akceptační scénáře z 2.–5. 12. 2026 jsou v [protokolu UAT](docs/acceptance/UAT_scenare.md); prohlížečová regrese z 6. 12. 2026 je zachycena v [ověření I4](docs/iterace/I4/OVERENI.md). [Kontrola skutečného nasazení](docs/deployment/overeni-nasazeni-2026-12-06.md) doplňuje obecné instalační šablony. Tato ověření navazují na pilotní iterace, nejsou další vývojovou iterací.
+
+### Výkonnostní testy (kapitola 6.5)
+
+[Postup měření a spuštění](docs/performance/README.md) a [výkonnostní protokol](docs/performance/BPS_vykonnostni_protokol.md) obsahují měření rozhraní, exportů a agregací a zátěž skutečného API nad izolovaným SQL Serverem. Skripty jsou v `docs/performance/performance-tests/`, výsledky v `docs/performance/results/`. Měření z 6. 12. 2026 neproběhlo na produkčním serveru ani na cílovém tabletu. Při provozním profilu 1–3 operátorů všechny HTTP požadavky uspěly; při pěti operátorech nastalo jedno selhání.
+
+Pro laboratorní měření připravte závislosti projektu (`npm ci`, `npm run db:generate`, `npx playwright install chromium`) a z kořene spusťte:
+
+```bash
+python3 docs/performance/performance-tests/run-local.py \
+  --project . --output ../bps-performance-local
+```
+
+SQL zátěž má [samostatný návod](docs/performance/performance-tests/README.md) včetně obou profilů. Spouští se jen na izolované, plně migrované `bps_test`. Nové výsledky ukládejte mimo dodaný protokol.
 
 Konfigurační soubory s hesly, tokeny a skutečnými připojovacími řetězci se do repozitáře neukládají.

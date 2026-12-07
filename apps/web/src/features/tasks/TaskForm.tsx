@@ -26,7 +26,6 @@ function formSnapshot(form: HTMLFormElement) {
 export function TaskForm({
   plantId,
   today,
-  timeZone,
   devices,
   groups,
   task,
@@ -178,11 +177,6 @@ export function TaskForm({
         )}
         <fieldset disabled={busy}>
           <ErrorMessage message={error} />
-          <p className="hint">
-            Časová zóna: {timeZone}. Budoucí nepoužité nastavení lze opravit.
-            Změna již účinného nastavení vytvoří novou verzi.
-            Účinnost lze nastavit nejdříve od zítřka.
-          </p>
           {!task && (
             <>
               <Field label="Kontrolní okruh">
@@ -344,10 +338,6 @@ export function TaskForm({
               defaultValue={shift(effective, 90)}
             />
           </Field>
-          <p className="hint">
-            Náhled této definice zahrnuje nejvýše 366 dnů od účinnosti.
-            Zohledňuje její zapnutí a kalendářní kotvu.
-          </p>
           <button
             type="button"
             className="secondary"

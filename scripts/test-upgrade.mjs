@@ -116,6 +116,16 @@ try {
   if(rolled13.objectId!==null)throw Error("Migration 013 did not roll back new tables");
   prisma(["migrate","resolve","--rolled-back",thirteen],"04-resolve-013-failure");
   writeFileSync(file13,original13);
+  const fourteen="202608190014_reporting_notices_sharepoint";
+  cpSync("prisma/migrations/"+fourteen,join(tmp,"migrations",fourteen),{recursive:true});
+  const file14=join(tmp,"migrations",fourteen,"migration.sql"), original14=readFileSync(file14,"utf8");
+  writeFileSync(file14,original14.replace("COMMIT TRAN;","THROW 51999, 'Injected 014 failure', 1;\nCOMMIT TRAN;"));
+  prisma(["migrate","deploy"],"04-injected-014-failure",1);
+  const [rolled14]=await db.$queryRaw`SELECT OBJECT_ID('dbo.Notice') objectId`;
+  if(rolled14.objectId!==null)throw Error("Migration 014 did not roll back new tables");
+  prisma(["migrate","resolve","--rolled-back",fourteen],"04-resolve-014-failure");
+  writeFileSync(file14,original14);
+
   prisma(["migrate", "deploy"], "04-upgrade");
   const [serviceSchema] = await db.$queryRaw`SELECT COL_LENGTH('dbo.ServiceInspectionItem','faultId') value`;
   if(serviceSchema.value!==16)throw Error("Migration 013 missing");
@@ -144,7 +154,7 @@ try {
         database: name,
         verifiedAt: new Date().toISOString(),
         baseline: 6,
-        target: 13,
+        target: 14,
         ddlRollback: true,
         legacyBackfill: true,
         repeatedDeploy: true,

@@ -1,6 +1,6 @@
 # Záznam uživatelského ověření
 
-Protokol zaznamenává průběh zkoušky. U průběžného historického testování lze uvést období iterace; nový běh obsahuje datum a identifikátor vydání.
+Protokol zaznamenává průběh zkoušky.
 
 | Údaj | Hodnota |
 |---|---|

@@ -21,6 +21,37 @@ return api<operations['listServiceInspections']['responses'][200]['content']['ap
 export function listNotifications(id:string) {
 return api<operations['listNotifications']['responses'][200]['content']['application/json']>(`/plants/${encodeURIComponent(id)}/notifications`,{method:'GET'});
 }
+export function listNotices(query:operations['listNotices']['parameters']['query']) {
+const qs=new URLSearchParams(Object.entries(query??{}).filter(([,v])=>v!==undefined).map(([k,v])=>[k,String(v)]));
+return api<operations['listNotices']['responses'][200]['content']['application/json']>(`/notices?${qs}`,{method:'GET'});
+}
+export function createNotice(body:operations['createNotice']['requestBody']['content']['application/json']) {
+return api<operations['createNotice']['responses'][201]['content']['application/json']>(`/notices`,{method:'POST',body:JSON.stringify(body)});
+}
+export function updateNotice(id:string,body:operations['updateNotice']['requestBody']['content']['application/json']) {
+return api<operations['updateNotice']['responses'][200]['content']['application/json']>(`/notices/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify(body)});
+}
+export function getReporting(query:operations['getReporting']['parameters']['query']) {
+const qs=new URLSearchParams(Object.entries(query??{}).filter(([,v])=>v!==undefined).map(([k,v])=>[k,String(v)]));
+return api<operations['getReporting']['responses'][200]['content']['application/json']>(`/reporting?${qs}`,{method:'GET'});
+}
+export function createExport(body:operations['createExport']['requestBody']['content']['application/json']) {
+return api<operations['createExport']['responses'][201]['content']['application/json']>(`/exports`,{method:'POST',body:JSON.stringify(body)});
+}
+export function listExports(query:operations['listExports']['parameters']['query']) {
+const qs=new URLSearchParams(Object.entries(query??{}).filter(([,v])=>v!==undefined).map(([k,v])=>[k,String(v)]));
+return api<operations['listExports']['responses'][200]['content']['application/json']>(`/exports?${qs}`,{method:'GET'});
+}
+export function downloadExport(id:string) {
+return api<operations['downloadExport']['responses'][200]['content']['application/json']>(`/exports/${encodeURIComponent(id)}/download`,{method:'GET'});
+}
+export function sendExportToSharePoint(id:string,body:operations['sendExportToSharePoint']['requestBody']['content']['application/json']) {
+return api<operations['sendExportToSharePoint']['responses'][201]['content']['application/json']>(`/exports/${encodeURIComponent(id)}/sharepoint`,{method:'POST',body:JSON.stringify(body)});
+}
+export function listSharePointDeliveries(query:operations['listSharePointDeliveries']['parameters']['query']) {
+const qs=new URLSearchParams(Object.entries(query??{}).filter(([,v])=>v!==undefined).map(([k,v])=>[k,String(v)]));
+return api<operations['listSharePointDeliveries']['responses'][200]['content']['application/json']>(`/sharepoint-deliveries?${qs}`,{method:'GET'});
+}
 export function getDeviceVerifications(id:string) {
 return api<operations['getDeviceVerifications']['responses'][200]['content']['application/json']>(`/executions/${encodeURIComponent(id)}/device-verifications`,{method:'GET'});
 }

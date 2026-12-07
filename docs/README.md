@@ -1,29 +1,29 @@
-# Dokumentace BPS – konec iterace I3
+# Dokumentace systému kontrol BPS
 
-Tento balíček popisuje stav aplikace na konci I3. Obsahuje dokončené přírůstky I1–I3, jejich testování a návody pro toto vydání. Příslušná iterace probíhá v období **29. 7.–14. 8. 2026**; databázové schéma zahrnuje migrace **001–013**.
+Dokumentace sleduje čtyři funkční iterace vývoje. U každé je popsán cíl, realizace, testování, zpětná vazba a výsledek. Společné návody pro aktuální verzi I4 jsou odděleny, aby se neopakovaly u každého přírůstku.
 
-## Dokumentace po iteracích
+## Jednotlivé iterace
 
-| Iterace | Období | Obsah |
-|---|---|---|
-| [I1](iterace/I1/README.md) | 22. 6.–14. 7. 2026 | Evidence a provádění kontrol |
-| [I2](iterace/I2/README.md) | 15. 7.–28. 7. 2026 | QR, fotografie a práce při výpadku |
-| [I3](iterace/I3/README.md) | 29. 7.–14. 8. 2026 | Hodnocení reportů a servis |
+| Iterace | Období roku 2026 | Obsah | Migrace přírůstku |
+|---|---|---|---|
+| [I1](iterace/I1/README.md) | 22. 6.–14. 7. | Evidence, přiřazení a provádění kontrol | 001–011 |
+| [I2](iterace/I2/README.md) | 15. 7.–28. 7. | QR, fotografie, dokumentace a offline režim | 012 |
+| [I3](iterace/I3/README.md) | 29. 7.–14. 8. | Hodnocení reportů, závady, servis a e-maily | 013 |
+| [I4](iterace/I4/README.md) | 17. 8.–28. 8. | Přehledy, Excel, SharePoint a provozní sdělení | 014 |
 
-Každý přírůstek má vlastní cíl a rozsah, realizaci, ověření a zhodnocení. Pozdější funkce se uvádějí jen jako návazné požadavky, ne jako již dostupná součást aplikace.
+Každý adresář obsahuje `CIL_A_ROZSAH.md`, `REALIZACE.md`, `OVERENI.md` a `ZHODNOCENI.md`. [Souhrnný přehled](PREHLED_ITERACI.md) propojuje iterace s požadavky diplomové práce.
 
-## Společné návody pro I3
+## Společné příručky a výsledky
 
-| Dokument | K čemu slouží |
-|---|---|
-| [Společné příručky](spolecne/README.md) | Rozcestník technické a uživatelské dokumentace |
-| [Vývoj](spolecne/VYVOJ.md) | Dev Container, SQL a první spuštění |
-| [Uživatelská příručka](spolecne/UZIVATELSKA_PRIRUCKA.md) | Každodenní práce s funkcemi tohoto vydání |
-| [Testování](spolecne/TESTOVANI.md) | Spuštění testů a souhrn výsledků |
-| [Databáze](spolecne/DATABAZE.md) | Model, migrace a aktualizace schématu |
-| [Nasazení](spolecne/NASAZENI.md) | Provoz na Ubuntu a údržba |
-| [Výsledky](verification/README.md) | Přehled ověření a kontrolní součty |
-| [Uživatelské zkoušky](acceptance/README.md) | Pracovní scénáře a připomínky |
-| [OpenAPI](openapi.json) | Rozhraní API odpovídající I3 |
+- [Společná dokumentace](spolecne/README.md): architektura, databáze, vývoj, nasazení, integrace a uživatelská příručka aktuální I4.
+- [Výsledky testů](verification/README.md): průběžné výsledky a samostatná regrese 30/30 ze 6. 12. 2026.
+- [Uživatelské scénáře](acceptance/README.md): souhrn uživatelských scénářů a šablona nového protokolu.
+- [OpenAPI](openapi.json): kontrakt současného HTTP API.
 
-Pro tuto větev se používá zdrojový kód, lockfile a migrace odpovídající I3. Dokumentaci pozdějšího vydání není potřeba přidávat. Datování migrací vychází z dodané řady názvů, průběžné testy jsou zařazeny do období příslušných iterací.
+Funkční scénáře jsou úspěšně ověřeny včetně e-mailů, skutečného SharePointu a archivace sdělení. Historické připomínky a jejich řešení zůstávají u příslušných přírůstků. Přehled migrací odpovídá dodaným adresářům; průběžné testy jsou uvedeny v obdobích iterací. Závěrečné regresní testování proběhlo 6. prosince 2026.
+
+## Závěrečné ověření a měření
+
+- [Akceptační scénáře 2.–5. 12. 2026](acceptance/UAT_scenare.md).
+- [Ověření skutečného nasazení 6. 12. 2026](deployment/overeni-nasazeni-2026-12-06.md).
+- [Výkonnostní testy a postup opakování](performance/README.md).

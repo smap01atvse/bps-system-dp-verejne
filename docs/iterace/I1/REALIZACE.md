@@ -18,7 +18,7 @@ Uživatel se přihlásí a otevře svůj plán. Vybere okruh a kontrolu, vědom�
 | Odečty a reporty | `apps/api/src/readings/`, `inspections/` |
 | Web | `apps/web/src/features/tasks/`, `task-groups/`, `executions/`, `readings/` |
 
-Cesty označují odpovídající oblasti zdrojového kódu. Sestavení se provádí z vydání příslušné iterace.
+Cesty označují oblasti současného kumulativního zdroje, ve kterých je funkčnost udržována. Pro sestavení samotné I1 se používá její odpovídající zdrojové vydání.
 
 ## Migrace přírůstku
 

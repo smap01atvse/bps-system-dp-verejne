@@ -108,10 +108,6 @@ export function ReadingForm({
               maxLength={1000}
             />
           </Field>
-          <p className="hint">
-            Čas nového odečtu určuje server. Nižší hodnota bez oprávněné výjimky
-            se odmítne; automatický reset ani servisní práh se nepočítá.
-          </p>
           <footer className="form-actions">
             <button type="button" className="secondary" onClick={close}>
               Zrušit

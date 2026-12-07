@@ -152,7 +152,6 @@ export function DeviceForm({
             <Field label="Důvod změny QR kódu *">
               <input name="qrChangeReason" value={qrReason} onChange={(e) => setQrReason(e.target.value)} required maxLength={1000} />
             </Field>
-            <p>Po uložení původní štítek přestane fungovat. Dřívější ověření a výsledky zůstanou zachované.</p>
           </>}
           <Field label="Vložit odkaz na dokumentaci">
             <input

@@ -16,6 +16,6 @@ Závěrečná zaznamenaná revize obsahuje 49 API, 26 webových a 6 provozních 
 | Změny katalogu | Dřívější výsledky zůstávají zachovány. |
 | Migrace a integrita | SQL testy ověřují migrace a databázová omezení. |
 
-Postup spuštění je ve [společném návodu testování](../../spolecne/TESTOVANI.md). Čísla označují revize daného přírůstku. Společný návod v tomto balíčku platí pro kumulativní vydání I1.
+Postup spuštění je ve [společném návodu testování](../../spolecne/TESTOVANI.md). Čísla označují revize daného přírůstku; společný návod popisuje spuštění aktuálního vydání. Pro reprodukci historické verze je potřeba její odpovídající zdrojový kód a závislosti.
 
 [Průběžné výsledky](../../verification/prubezne-testovani.csv) · [Zpět na I1](README.md)

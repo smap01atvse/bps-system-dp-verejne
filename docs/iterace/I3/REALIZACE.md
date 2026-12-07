@@ -16,7 +16,7 @@ Potvrzená závažná závada a odeslaná servisní inspekce vytvářejí událo
 
 ## Související zdrojové soubory
 
-Backend je v `apps/api/src/service/`, web v `apps/web/src/features/service/`. Sestavení a přenos zprávy zajišťuje `apps/api/src/service/notifications.ts`, vstup workeru je v `dispatch.ts`. Nastavení popisuje [společná příručka e-mailu](../../spolecne/GRAPH_MAIL_I3.md).
+Backend je v `apps/api/src/service/`, web v `apps/web/src/features/service/`. Šablona zprávy je v `apps/api/src/service/mail-template.ts`, přenos v `notifications.ts` a vstup workeru v `dispatch.ts`. Nastavení popisuje [společná příručka e-mailu](../../spolecne/GRAPH_MAIL_I3.md).
 
 ## Migrace přírůstku
 

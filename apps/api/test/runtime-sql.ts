@@ -35,6 +35,9 @@ export async function verifyRuntimeSql(db: Database) {
  BEGIN TRAN; SELECT id FROM dbo.Bootstrap WITH(UPDLOCK,HOLDLOCK) WHERE id=1; ROLLBACK TRAN; REVERT;
  END TRY BEGIN CATCH IF @@TRANCOUNT>0 ROLLBACK TRAN; REVERT; THROW; END CATCH;`);
   for (const statement of [
+    "DELETE FROM dbo.Notice",
+    "UPDATE dbo.ExportArtifact SET filename=N'FORGED'",
+    "DELETE FROM dbo.SharePointAttempt",
     "UPDATE dbo.AuditEvent SET action='FORGED'",
     "DELETE FROM dbo.Inspection",
     "DELETE FROM dbo.ServiceInspection",

@@ -119,10 +119,10 @@ export function submitInspection(db:Database,clock:Clock,identity:Identity,input
  });
 }
 export function inspectionHistory(db:Database,clock:Clock,identity:Identity,input:unknown){
- const q=parse(serviceQuery.pick({plantId:true,page:true}),input),page=q.page??1;
+ const q=parse(serviceQuery.pick({plantId:true,page:true,inspectionId:true}),input),page=q.page??1;
  return domainTransaction(db,identity,false,async(tx,a)=>{
   const plant=await accessiblePlant(tx,a,q.plantId);if(!canReviewReport(a))throw new ForbiddenException();
-  const where={plantId:plant.id},total=await tx.serviceInspection.count({where});
+  const where={plantId:plant.id,...(q.inspectionId?{id:q.inspectionId}:{})},total=await tx.serviceInspection.count({where});
   const rows=await tx.serviceInspection.findMany({where,orderBy:[{createdAt:'desc'},{id:'desc'}],skip:(page-1)*25,take:25});
   const entries=await tx.serviceInspectionItem.findMany({where:{serviceInspectionId:{in:rows.map(r=>r.id)}}});
   const faults=await tx.confirmedFault.findMany({where:{id:{in:entries.map(e=>e.faultId)}}});

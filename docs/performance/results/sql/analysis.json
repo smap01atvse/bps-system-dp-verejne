@@ -1,0 +1,76 @@
+{
+  "stages": [
+    {
+      "users": 1,
+      "requests": 117,
+      "errors": 0,
+      "errorPercent": 0.0,
+      "httpStatuses": {
+        "200": 117
+      },
+      "successfulOnlyP95Ms": 161.8896160000004,
+      "configuredSeconds": 30,
+      "actualSeconds": 30.511066938999996,
+      "workersFailed": 0,
+      "workersSurvivingAtEnd": 1,
+      "completeIterations": 39,
+      "statisticsVerifiedAgainstRaw": true
+    },
+    {
+      "users": 5,
+      "requests": 11,
+      "errors": 5,
+      "errorPercent": 45.45454545454545,
+      "httpStatuses": {
+        "200": 6,
+        "500": 5
+      },
+      "successfulOnlyP95Ms": 446.40681299999414,
+      "configuredSeconds": 30,
+      "actualSeconds": 7.994247854000001,
+      "workersFailed": 5,
+      "workersSurvivingAtEnd": 0,
+      "completeIterations": 0,
+      "statisticsVerifiedAgainstRaw": true
+    },
+    {
+      "users": 10,
+      "requests": 226,
+      "errors": 7,
+      "errorPercent": 3.0973451327433628,
+      "httpStatuses": {
+        "500": 6,
+        "200": 219,
+        "409": 1
+      },
+      "successfulOnlyP95Ms": 1723.1607080000103,
+      "configuredSeconds": 30,
+      "actualSeconds": 30.715982000999997,
+      "workersFailed": 7,
+      "workersSurvivingAtEnd": 3,
+      "completeIterations": 73,
+      "statisticsVerifiedAgainstRaw": true
+    },
+    {
+      "users": 20,
+      "requests": 218,
+      "errors": 16,
+      "errorPercent": 7.339449541284404,
+      "httpStatuses": {
+        "200": 202,
+        "500": 15,
+        "409": 1
+      },
+      "successfulOnlyP95Ms": 3400.5605110000033,
+      "configuredSeconds": 30,
+      "actualSeconds": 31.68656729799998,
+      "workersFailed": 16,
+      "workersSurvivingAtEnd": 4,
+      "completeIterations": 60,
+      "statisticsVerifiedAgainstRaw": true
+    }
+  ],
+  "totalRequests": 572,
+  "totalErrors": 28,
+  "errorPercent": 4.895104895104895
+}

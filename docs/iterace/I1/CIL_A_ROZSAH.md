@@ -1,6 +1,6 @@
 # I1 – cíl a rozsah
 
-**Období:** 22. 6.–14. 7. 2026
+**Období:** 22. 6.-14. 7. 2026
 
 První iterace zavádí základní elektronickou evidenci kontrol. Nahrazuje papírový zápis kontrol evidencí, ve které je určeno zařízení, povinnost, frekvence a odpovědný pracovník. Výsledek se ukládá společně s provozním dnem a lze jej odeslat do reportu.
 

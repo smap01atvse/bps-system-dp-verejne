@@ -6,6 +6,7 @@ import { listUsers } from "../../shared/api/api-client";
 import { roleLabels } from "../../shared/components/ui";
 import { UserForm } from "./UserForm";
 import { MembershipForm } from "./MembershipForm";
+import { Pagination } from "../../shared/components/Pagination";
 export function UsersPage({
   me,
   plants,
@@ -118,20 +119,13 @@ export function UsersPage({
         {!users.items.length && (
           <p className="empty">Žádní dostupní uživatelé.</p>
         )}
-        <div className="pagination">
-          <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            Předchozí
-          </button>
-          <span>
-            {page} / {Math.max(1, Math.ceil(users.total / 25))}
-          </span>
-          <button
-            disabled={page * 25 >= users.total}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Další
-          </button>
-        </div>
+        <Pagination
+  page={page}
+  total={users.total}
+  pageSize={25}
+  busy={busy}
+  onPage={setPage}
+/>
       </PagePanel>
       {editor?.kind === "user" && (
         <UserForm

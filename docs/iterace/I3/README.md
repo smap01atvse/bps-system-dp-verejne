@@ -14,6 +14,6 @@ Navazuje na [I2](../I2/README.md).
 | [Testování](OVERENI.md) | Technické a uživatelské zkoušky a výsledky |
 | [Zhodnocení](ZHODNOCENI.md) | Připomínky, jejich řešení a rozhodnutí o uzavření |
 
-Navazující funkce jsou uvedeny pouze jako plán dalšího vývoje.
+Pokračování: [I4](../I4/README.md).
 
 [Přehled všech iterací](../../PREHLED_ITERACI.md) · [Společné příručky](../../spolecne/README.md)

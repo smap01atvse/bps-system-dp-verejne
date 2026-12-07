@@ -439,3 +439,62 @@ model NotificationEvent {
  serviceInspectionId String? @db.UniqueIdentifier
  createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
 }
+
+model Notice {
+ id String @id @default(uuid()) @db.UniqueIdentifier
+ plantId String @db.UniqueIdentifier
+ deviceId String? @db.UniqueIdentifier
+ title String @db.NVarChar(160)
+ text String @db.NVarChar(4000)
+ priority String @db.VarChar(8)
+ state String @db.VarChar(12)
+ validFrom DateTime @db.DateTime2
+ validUntil DateTime? @db.DateTime2
+ createdBy String @db.UniqueIdentifier
+ updatedBy String @db.UniqueIdentifier
+ createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+ updatedAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+ version Int @default(1)
+ @@index([plantId,state,validFrom])
+}
+model ExportArtifact {
+ id String @id @db.UniqueIdentifier
+ plantId String @db.UniqueIdentifier
+ actorId String @db.UniqueIdentifier
+ mode String @db.VarChar(8)
+ fromDate DateTime @db.Date
+ toDate DateTime @db.Date
+ filename String @db.NVarChar(160)
+ data Bytes @db.VarBinary(Max)
+ sha256 String @db.Char(64)
+ requestHash String @db.Char(64)
+ createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+ @@index([plantId,createdAt])
+}
+model SharePointDelivery {
+ id String @id @db.UniqueIdentifier
+ exportId String @unique @db.UniqueIdentifier
+ plantId String @db.UniqueIdentifier
+ actorId String @db.UniqueIdentifier
+ driveId String @db.NVarChar(200)
+ folderId String @db.NVarChar(200)
+ state String @default("PENDING") @db.VarChar(12)
+ attempts Int @default(0)
+ leaseToken String? @db.UniqueIdentifier
+ leaseUntil DateTime? @db.DateTime2
+ nextAttemptAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+ remoteItemId String? @db.NVarChar(200)
+ webUrl String? @db.NVarChar(2000)
+ lastError String? @db.VarChar(80)
+ createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+ @@index([state,nextAttemptAt])
+}
+model SharePointAttempt {
+ id String @id @db.UniqueIdentifier
+ deliveryId String @db.UniqueIdentifier
+ attempt Int
+ state String @db.VarChar(12)
+ errorCode String? @db.VarChar(80)
+ createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+ @@unique([deliveryId,attempt])
+}

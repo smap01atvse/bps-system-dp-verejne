@@ -1,0 +1,33 @@
+{
+  "scenario": "aggregation-cpu-only",
+  "rows": 100,
+  "reports": 5,
+  "faults": 100,
+  "serviceInspections": 5,
+  "serviceItems": 100,
+  "warmups": 2,
+  "statisticsMs": {
+    "n": 10,
+    "min": 0.4722859999999969,
+    "p50": 0.49331799999998793,
+    "p95": 0.5975830000000144,
+    "max": 0.5975830000000144
+  },
+  "samplesMs": [
+    0.5975830000000144,
+    0.49331799999998793,
+    0.48628700000000435,
+    0.5130369999999971,
+    0.4722859999999969,
+    0.5325460000000248,
+    0.4912339999999915,
+    0.5695010000000025,
+    0.472896999999989,
+    0.5065369999999803
+  ],
+  "baselineRssMiB": 63.2890625,
+  "processPeakRssMiB": 64.5390625,
+  "taskOccurrenceCalls": 2,
+  "sqlIncluded": false,
+  "dataSource": "resolved synthetic objects, query execution and SQL transfer excluded"
+}

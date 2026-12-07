@@ -16,5 +16,4 @@ it.each([
  render(<ReadingsPage plantId="p" timeZone={zone} canCorrect/>);
  await screen.findByText("100 h · "+new Date(instant).toLocaleString("cs-CZ",{timeZone:zone})+" · Oprava");
  expect(screen.getAllByText(new RegExp(localTime)).length).toBeGreaterThan(0);
- expect(screen.getByText(`Časy jsou uvedeny v časové zóně BPS: ${zone}.`)).toBeTruthy();
 });

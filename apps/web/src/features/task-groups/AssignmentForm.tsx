@@ -96,9 +96,6 @@ export function AssignmentForm({
         <p role="status">Načítám rozpis…</p>
       ) : schedule ? (
         <>
-          <p>
-            Časová zóna: {schedule.timeZone}. Dnes: {schedule.today}.
-          </p>
           {!todayAssigned && (
             <p className="hint">
               Dnes nepřiřazeno. Provádění kontrol je bez přiřazení zablokováno.
@@ -131,10 +128,6 @@ export function AssignmentForm({
           <form onSubmit={(e) => void submit(e)}>
             <fieldset disabled={busy || !active}>
               <h3>Nahradit vybraný úsek rozpisu</h3>
-              <p className="hint">
-                Ostatní dny zůstanou zachovány. Dnešek lze změnit jen před
-                zahájením výkonu. Minulé dny se nemění.
-              </p>
               <Field label="Vykonavatel">
                 <select name="performerId" required>
                   <option value="">Vyberte uživatele</option>

@@ -44,6 +44,9 @@ export function memoryDb() {
         if ("in" in v) return v.in.includes(x);
         if ("not" in v) return x !== v.not;
         if ("none" in v) return Array.isArray(x) && !x.some((r:Row)=>matches(r,v.none));
+        if ("gte" in v && "lte" in v) return x>=v.gte && x<=v.lte;
+        if ("gte" in v && "lt" in v) return x>=v.gte && x<v.lt;
+        if ("gte" in v) return x>=v.gte;
         if ("gt" in v) return x > v.gt;
         if ("lt" in v) return x != null && x < v.lt;
         if ("lte" in v) return x <= v.lte;
@@ -56,6 +59,7 @@ export function memoryDb() {
   }
   const tx: Row = { $queryRaw: async () => [] };
   for (const name of [
+    "notice", "exportArtifact", "sharePointDelivery", "sharePointAttempt",
     "user",
     "plant",
     "device",
@@ -130,11 +134,10 @@ export function memoryDb() {
               : v;
         return r;
       },
-      updateMany: async (q: Row) => {
-        for (const r of list({ where: q.where })) {
-          for (const [k, v] of Object.entries(q.data)) r[k] = v;
-        }
-        return { count: 1 };
+      updateMany: async (q:Row) => {
+        const selected=list({where:q.where});
+        for(const r of selected)for(const [k,v] of Object.entries(q.data))r[k]=v&&typeof v==='object'&&'increment'in v?r[k]+v.increment:v;
+        return {count:selected.length};
       },
     };
   }

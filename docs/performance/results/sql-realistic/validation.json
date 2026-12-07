@@ -1,0 +1,13 @@
+{
+  "inputSha256": "4882b342105076a7a89b1da9d16ab152aa27759f69628f8f6f2b03ed477619e9",
+  "statisticsVerified": true,
+  "nominalDurationSeconds": 60,
+  "thinkMs": 3000,
+  "syntheticUsers": 5,
+  "tasksPerUser": 10,
+  "totalRequests": 498,
+  "failedRequests": 1,
+  "requestsAt1to3Users": 330,
+  "errorsAt1to3Users": 0,
+  "duplicatePlainFile": true
+}
