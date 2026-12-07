@@ -1,0 +1,35 @@
+[Unit]
+Description=BPS inspection API
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+[Service]
+Type=simple
+User=bps
+Group=bps
+WorkingDirectory=/opt/bps/current
+EnvironmentFile=/etc/bps/runtime.env
+ExecStartPre=/usr/bin/node /opt/bps/current/scripts/production-check.mjs
+ExecStart=/usr/bin/node /opt/bps/current/apps/api/dist/src/main.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=25
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+LockPersonality=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+MemoryMax=768M
+TasksMax=128
+StandardOutput=journal
+StandardError=journal
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Přihlášení</title>
+  </head>
+  <body>
+    <p id="status">Dokončuji přihlášení…</p>
+    <script type="module">
+      import { broadcastResponseToMainFrame } from "@azure/msal-browser/redirect-bridge";
+      broadcastResponseToMainFrame().catch(() => {
+        document.getElementById("status").textContent =
+          "Přihlášení se nepodařilo dokončit. Vraťte se do aplikace a zkuste to znovu.";
+      });
+    </script>
+  </body>
+</html>

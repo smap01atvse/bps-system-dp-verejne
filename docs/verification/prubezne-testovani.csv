@@ -1,0 +1,2 @@
+﻿iterace,obdobi_od,obdobi_do,revize,API_testy,web_testy,provozni_testy,browser_testy,poznamka
+I1,2026-06-22,2026-07-14,Zaverecna zaznamenana revize,49,26,6,,SQL integrace a upgrade dolozeny samostatne; presny den behu neurcen

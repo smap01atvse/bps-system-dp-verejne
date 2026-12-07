@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+*.log
+*.zip
+
+/test-results/
+/playwright-report/
+
+/release/
+/recovery-records/

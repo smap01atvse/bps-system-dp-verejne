@@ -1,0 +1,21 @@
+{
+  "name": "BPS Linux \u2014 SQL Server remote or local x64",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "node",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [
+    3000,
+    5173
+  ],
+  "postCreateCommand": "npm ci && npm run db:generate",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Prisma.prisma",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  }
+}

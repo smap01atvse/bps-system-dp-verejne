@@ -1,0 +1,28 @@
+{
+  "iterace": "I1",
+  "rozsah_schematu": "001–011",
+  "obdobi": "22. 6.–14. 7. 2026",
+  "zdroj_pro_technickou_kontrolu": "BPS_I1-11_13_source(2) (Kopie)(1).zip",
+  "sha256_schema": "a958fb1c37bfe743b8a5cf5a17eb820670ec662088d427eb335c4721cde26e94",
+  "sha256_openapi": "8498ebcbdbb851987d2d2ad5c73df633d2c79cefd0813013d13b3d7daec09e40",
+  "modely": [
+    "Role",
+    "User",
+    "Bootstrap",
+    "AuditEvent",
+    "Plant",
+    "UserPlant",
+    "Location",
+    "Device",
+    "TaskGroup",
+    "TaskGroupAssignment",
+    "Task",
+    "TaskScheduleException",
+    "TaskVersion",
+    "Inspection",
+    "DailyGroupExecution",
+    "TaskOccurrence",
+    "DeviceReading",
+    "InspectionResult"
+  ]
+}

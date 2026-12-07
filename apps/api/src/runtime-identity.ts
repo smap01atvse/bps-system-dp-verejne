@@ -1,0 +1,31 @@
+import { Database } from "./database";
+/** A deployment identity must never become the production API connection. */
+export async function verifyRuntimeIdentity(db: Pick<Database, "$queryRaw">) {
+  const rows = await db.$queryRaw<
+    {
+      runtimeRole: number;
+      ownerRole: number;
+      controlDb: number;
+      alterSchema: number;
+      migrationWrite: number;
+      retainedColumn: number | null;
+      qrCodeColumn: number | null;
+      performerEmailColumn: number | null;
+      scheduleExceptionColumn: number | null;
+    }[]
+  >`SELECT IS_ROLEMEMBER('bps_runtime') runtimeRole,IS_ROLEMEMBER('db_owner') ownerRole,HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','CONTROL') controlDb,HAS_PERMS_BY_NAME('dbo','SCHEMA','ALTER') alterSchema,HAS_PERMS_BY_NAME('dbo._prisma_migrations','OBJECT','UPDATE') migrationWrite,COL_LENGTH('dbo.InspectionResult','retainedReadingId') retainedColumn,COL_LENGTH('dbo.Device','qrCode') qrCodeColumn,COL_LENGTH('dbo.Inspection','performerEmail') performerEmailColumn,COL_LENGTH('dbo.TaskScheduleException','taskId') scheduleExceptionColumn`;
+  const r = rows[0];
+  if (
+    !r ||
+    r.runtimeRole !== 1 ||
+    r.ownerRole !== 0 ||
+    r.controlDb !== 0 ||
+    r.alterSchema !== 0 ||
+    r.migrationWrite !== 0 ||
+    r.retainedColumn !== 16 ||
+    r.qrCodeColumn !== 80 ||
+    r.performerEmailColumn !== 508 ||
+    r.scheduleExceptionColumn !== 16
+  )
+    throw new Error("Restricted runtime identity and current schema required");
+}

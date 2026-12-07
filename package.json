@@ -1,0 +1,56 @@
+{
+  "name": "bps-system",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run build && concurrently -k \"npm run dev -w @bps/api\" \"npm run dev -w @bps/web\"",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces",
+    "test:integration": "npm run test:integration -w @bps/api",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:deploy": "prisma migrate deploy",
+    "db:migrate": "node scripts/migrate-dev.mjs",
+    "bootstrap": "node --env-file=.env apps/api/dist/src/bootstrap.js",
+    "test:smoke": "node scripts/smoke.mjs",
+    "api:generate": "npm run build -w @bps/api && node scripts/generate-api.mjs",
+    "test:browser": "playwright test --config tests/browser-visual/playwright.config.ts",
+    "release:prepare": "node scripts/prepare-release.mjs",
+    "release:check": "node scripts/production-check.mjs",
+    "recovery:capture": "node scripts/recovery-snapshot.mjs capture",
+    "recovery:verify": "node scripts/recovery-snapshot.mjs verify",
+    "test:operations": "node --test scripts/operations.test.mjs",
+    "test:upgrade": "node scripts/test-upgrade.mjs",
+    "test:sql:clean": "node scripts/test-isolated-sql.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.0",
+    "globals": "^16.5.0",
+    "openapi-typescript": "^7.13.0",
+    "prisma": "6.19.3",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.0",
+    "effect": "3.22.1",
+    "cross-spawn": "7.1.2",
+    "minimatch@^11.0.0": "11.0.10"
+  }
+}
