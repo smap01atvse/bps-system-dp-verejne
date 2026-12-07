@@ -1,0 +1,507 @@
+{
+  "source_sha256": "fe3d7c8a7846fc4fce9963dac827ef520945a33cf16bdfbf91b0619ae52c9d03",
+  "cutoff": "2026-07-14",
+  "first_day": "2026-07-15",
+  "last_day": "2026-10-27",
+  "validation_start": "2026-09-16",
+  "test_start": "2026-10-07",
+  "flow": {
+    "selected_results": 8030,
+    "selected_reports": 106,
+    "selected_days": 68,
+    "selected_tasks": 264,
+    "missing_current_definition": 0,
+    "status_counts": {
+      "1": 7568,
+      "0": 206,
+      "3": 165,
+      "2": 91
+    },
+    "primary_results": 7904,
+    "excluded_other_sites": 126,
+    "primary_daily_rows": 7527,
+    "collapsed_repeated_rows": 377,
+    "conflicting_daily_groups": 0,
+    "definition_changes": 1,
+    "primary_INFO_days": 206,
+    "physical_feature_rows": 7321,
+    "eligible_pairs": 6393,
+    "no_eligible_target": 928,
+    "purged_boundary_pairs": 392,
+    "daily_fault_records_all_sites": 253,
+    "top5_tasks_daily_fault_records": 123,
+    "top5_share": 0.48616600790513836
+  },
+  "splits": {
+    "train": {
+      "n": 2673,
+      "positive": 73,
+      "feature_min": "2026-07-15",
+      "feature_max": "2026-09-14",
+      "target_min": "2026-07-16",
+      "target_max": "2026-09-15",
+      "days": 25
+    },
+    "validation": {
+      "n": 1301,
+      "positive": 64,
+      "feature_min": "2026-09-16",
+      "feature_max": "2026-10-05",
+      "target_min": "2026-09-17",
+      "target_max": "2026-10-06",
+      "days": 15
+    },
+    "test": {
+      "n": 2027,
+      "positive": 70,
+      "feature_min": "2026-10-07",
+      "feature_max": "2026-10-26",
+      "target_min": "2026-10-08",
+      "target_max": "2026-10-27",
+      "days": 16
+    }
+  },
+  "test": {
+    "constant": {
+      "n": 2027,
+      "positives": 70,
+      "threshold": 1.0,
+      "AP": 0.03453379378391712,
+      "precision": 0.0,
+      "recall": 0.0,
+      "F1": 0.0,
+      "accuracy": 0.9654662062160829,
+      "TN": 1957,
+      "FP": 0,
+      "FN": 70,
+      "TP": 0
+    },
+    "persistence": {
+      "n": 2027,
+      "positives": 70,
+      "threshold": 0.5,
+      "AP": 0.29070439689195854,
+      "precision": 0.546875,
+      "recall": 0.5,
+      "F1": 0.5223880597014925,
+      "accuracy": 0.9684262456832757,
+      "TN": 1928,
+      "FP": 29,
+      "FN": 35,
+      "TP": 35
+    },
+    "task_rate": {
+      "n": 2027,
+      "positives": 70,
+      "threshold": 0.1363792243421873,
+      "AP": 0.20186757533858074,
+      "precision": 0.2803738317757009,
+      "recall": 0.42857142857142855,
+      "F1": 0.3389830508474576,
+      "accuracy": 0.9422792303897385,
+      "TN": 1880,
+      "FP": 77,
+      "FN": 40,
+      "TP": 30
+    },
+    "logistic": {
+      "n": 2027,
+      "positives": 70,
+      "threshold": 0.9996854649835244,
+      "AP": 0.43652403827632985,
+      "precision": 0.75,
+      "recall": 0.17142857142857143,
+      "F1": 0.27906976744186046,
+      "accuracy": 0.9694129255056734,
+      "TN": 1953,
+      "FP": 4,
+      "FN": 58,
+      "TP": 12
+    }
+  },
+  "validation": {
+    "constant": {
+      "n": 1301,
+      "positives": 64,
+      "threshold": 1.0,
+      "AP": 0.04919292851652575,
+      "precision": 0.0,
+      "recall": 0.0,
+      "F1": 0.0,
+      "accuracy": 0.9508070714834742,
+      "TN": 1237,
+      "FP": 0,
+      "FN": 64,
+      "TP": 0
+    },
+    "persistence": {
+      "n": 1301,
+      "positives": 64,
+      "threshold": 0.5,
+      "AP": 0.5609370094510181,
+      "precision": 0.704225352112676,
+      "recall": 0.78125,
+      "F1": 0.7407407407407407,
+      "accuracy": 0.973097617217525,
+      "TN": 1216,
+      "FP": 21,
+      "FN": 14,
+      "TP": 50
+    },
+    "task_rate": {
+      "n": 1301,
+      "positives": 64,
+      "threshold": 0.1363792243421873,
+      "AP": 0.4343062196624543,
+      "precision": 0.46017699115044247,
+      "recall": 0.8125,
+      "F1": 0.5875706214689266,
+      "accuracy": 0.9438893159108378,
+      "TN": 1176,
+      "FP": 61,
+      "FN": 12,
+      "TP": 52
+    },
+    "logistic": {
+      "n": 1301,
+      "positives": 64,
+      "threshold": 0.9996854649835244,
+      "AP": 0.7284566418564717,
+      "precision": 0.8333333333333334,
+      "recall": 0.703125,
+      "F1": 0.7627118644067796,
+      "accuracy": 0.97847809377402,
+      "TN": 1228,
+      "FP": 9,
+      "FN": 19,
+      "TP": 45
+    }
+  },
+  "subgroups": {
+    "previous_OK": {
+      "constant": {
+        "n": 1963,
+        "positives": 35,
+        "threshold": 1.0,
+        "AP": 0.01782985226693836,
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1": 0.0,
+        "accuracy": 0.9821701477330617,
+        "TN": 1928,
+        "FP": 0,
+        "FN": 35,
+        "TP": 0
+      },
+      "persistence": {
+        "n": 1963,
+        "positives": 35,
+        "threshold": 0.5,
+        "AP": 0.01782985226693836,
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1": 0.0,
+        "accuracy": 0.9821701477330617,
+        "TN": 1928,
+        "FP": 0,
+        "FN": 35,
+        "TP": 0
+      },
+      "task_rate": {
+        "n": 1963,
+        "positives": 35,
+        "threshold": 0.1363792243421873,
+        "AP": 0.09979237940762811,
+        "precision": 0.10666666666666667,
+        "recall": 0.22857142857142856,
+        "F1": 0.14545454545454545,
+        "accuracy": 0.9521141110545084,
+        "TN": 1861,
+        "FP": 67,
+        "FN": 27,
+        "TP": 8
+      },
+      "logistic": {
+        "n": 1963,
+        "positives": 35,
+        "threshold": 0.9996854649835244,
+        "AP": 0.054558591569882686,
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1": 0.0,
+        "accuracy": 0.9821701477330617,
+        "TN": 1928,
+        "FP": 0,
+        "FN": 35,
+        "TP": 0
+      }
+    },
+    "previous_fault": {
+      "constant": {
+        "n": 64,
+        "positives": 35,
+        "threshold": 1.0,
+        "AP": 0.546875,
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1": 0.0,
+        "accuracy": 0.453125,
+        "TN": 29,
+        "FP": 0,
+        "FN": 35,
+        "TP": 0
+      },
+      "persistence": {
+        "n": 64,
+        "positives": 35,
+        "threshold": 0.5,
+        "AP": 0.546875,
+        "precision": 0.546875,
+        "recall": 1.0,
+        "F1": 0.7070707070707071,
+        "accuracy": 0.546875,
+        "TN": 0,
+        "FP": 29,
+        "FN": 0,
+        "TP": 35
+      },
+      "task_rate": {
+        "n": 64,
+        "positives": 35,
+        "threshold": 0.1363792243421873,
+        "AP": 0.6092555624447139,
+        "precision": 0.6875,
+        "recall": 0.6285714285714286,
+        "F1": 0.6567164179104478,
+        "accuracy": 0.640625,
+        "TN": 19,
+        "FP": 10,
+        "FN": 13,
+        "TP": 22
+      },
+      "logistic": {
+        "n": 64,
+        "positives": 35,
+        "threshold": 0.9996854649835244,
+        "AP": 0.756131778257792,
+        "precision": 0.75,
+        "recall": 0.34285714285714286,
+        "F1": 0.47058823529411764,
+        "accuracy": 0.578125,
+        "TN": 25,
+        "FP": 4,
+        "FN": 23,
+        "TP": 12
+      }
+    },
+    "gap_1_day": {
+      "constant": {
+        "n": 1227,
+        "positives": 39,
+        "threshold": 1.0,
+        "AP": 0.03178484107579462,
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1": 0.0,
+        "accuracy": 0.9682151589242054,
+        "TN": 1188,
+        "FP": 0,
+        "FN": 39,
+        "TP": 0
+      },
+      "persistence": {
+        "n": 1227,
+        "positives": 39,
+        "threshold": 0.5,
+        "AP": 0.27342242562291463,
+        "precision": 0.5277777777777778,
+        "recall": 0.48717948717948717,
+        "F1": 0.5066666666666667,
+        "accuracy": 0.9698451507742462,
+        "TN": 1171,
+        "FP": 17,
+        "FN": 20,
+        "TP": 19
+      },
+      "task_rate": {
+        "n": 1227,
+        "positives": 39,
+        "threshold": 0.1363792243421873,
+        "AP": 0.2364970037627402,
+        "precision": 0.2857142857142857,
+        "recall": 0.5128205128205128,
+        "F1": 0.3669724770642202,
+        "accuracy": 0.9437652811735942,
+        "TN": 1138,
+        "FP": 50,
+        "FN": 19,
+        "TP": 20
+      },
+      "logistic": {
+        "n": 1227,
+        "positives": 39,
+        "threshold": 0.9996854649835244,
+        "AP": 0.3945781072647358,
+        "precision": 0.6363636363636364,
+        "recall": 0.1794871794871795,
+        "F1": 0.28,
+        "accuracy": 0.9706601466992665,
+        "TN": 1184,
+        "FP": 4,
+        "FN": 32,
+        "TP": 7
+      }
+    },
+    "Rapotin": {
+      "constant": {
+        "n": 954,
+        "positives": 43,
+        "threshold": 1.0,
+        "AP": 0.04507337526205451,
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1": 0.0,
+        "accuracy": 0.9549266247379455,
+        "TN": 911,
+        "FP": 0,
+        "FN": 43,
+        "TP": 0
+      },
+      "persistence": {
+        "n": 954,
+        "positives": 43,
+        "threshold": 0.5,
+        "AP": 0.44930037540831747,
+        "precision": 0.6444444444444445,
+        "recall": 0.6744186046511628,
+        "F1": 0.6590909090909091,
+        "accuracy": 0.9685534591194969,
+        "TN": 895,
+        "FP": 16,
+        "FN": 14,
+        "TP": 29
+      },
+      "task_rate": {
+        "n": 954,
+        "positives": 43,
+        "threshold": 0.1363792243421873,
+        "AP": 0.297746575008532,
+        "precision": 0.3125,
+        "recall": 0.6976744186046512,
+        "F1": 0.4316546762589928,
+        "accuracy": 0.9171907756813418,
+        "TN": 845,
+        "FP": 66,
+        "FN": 13,
+        "TP": 30
+      },
+      "logistic": {
+        "n": 954,
+        "positives": 43,
+        "threshold": 0.9996854649835244,
+        "AP": 0.6150476763074304,
+        "precision": 0.75,
+        "recall": 0.27906976744186046,
+        "F1": 0.4067796610169492,
+        "accuracy": 0.9633123689727463,
+        "TN": 907,
+        "FP": 4,
+        "FN": 31,
+        "TP": 12
+      }
+    },
+    "Vyskov": {
+      "constant": {
+        "n": 1073,
+        "positives": 27,
+        "threshold": 1.0,
+        "AP": 0.02516309412861137,
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1": 0.0,
+        "accuracy": 0.9748369058713886,
+        "TN": 1046,
+        "FP": 0,
+        "FN": 27,
+        "TP": 0
+      },
+      "persistence": {
+        "n": 1073,
+        "positives": 27,
+        "threshold": 0.5,
+        "AP": 0.08974673402985563,
+        "precision": 0.3157894736842105,
+        "recall": 0.2222222222222222,
+        "F1": 0.2608695652173913,
+        "accuracy": 0.9683131407269339,
+        "TN": 1033,
+        "FP": 13,
+        "FN": 21,
+        "TP": 6
+      },
+      "task_rate": {
+        "n": 1073,
+        "positives": 27,
+        "threshold": 0.1363792243421873,
+        "AP": 0.03020597535565761,
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1": 0.0,
+        "accuracy": 0.9645852749301025,
+        "TN": 1035,
+        "FP": 11,
+        "FN": 27,
+        "TP": 0
+      },
+      "logistic": {
+        "n": 1073,
+        "positives": 27,
+        "threshold": 0.9996854649835244,
+        "AP": 0.18241232313113676,
+        "precision": 0.0,
+        "recall": 0.0,
+        "F1": 0.0,
+        "accuracy": 0.9748369058713886,
+        "TN": 1046,
+        "FP": 0,
+        "FN": 27,
+        "TP": 0
+      }
+    }
+  },
+  "bootstrap": {
+    "block_days": 7,
+    "requested": 1000,
+    "valid": 1000,
+    "percentile_95": {
+      "logistic_AP": [
+        0.22958597742451106,
+        0.6695096759547421
+      ],
+      "persistence_AP": [
+        0.1754424233015486,
+        0.43591959884410736
+      ],
+      "difference_AP": [
+        0.05068348556835493,
+        0.24078668898176445
+      ]
+    }
+  },
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8"
+  },
+  "python": "3.12.14",
+  "checks": [
+    "input_sha256_unchanged",
+    "future_prefix_invariance",
+    "train_labels_before_validation",
+    "validation_labels_before_test",
+    "target_strictly_future",
+    "known_statuses_only"
+  ]
+}

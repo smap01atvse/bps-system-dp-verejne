@@ -27,3 +27,4 @@ Funkční scénáře jsou úspěšně ověřeny včetně e-mailů, skutečného 
 - [Akceptační scénáře 2.–5. 12. 2026](acceptance/UAT_scenare.md).
 - [Ověření skutečného nasazení 6. 12. 2026](deployment/overeni-nasazeni-2026-12-06.md).
 - [Výkonnostní testy a postup opakování](performance/README.md).
+- [Analytický experiment](../analytics/README.md) a [předání elektronické přílohy](PREDANI.md).

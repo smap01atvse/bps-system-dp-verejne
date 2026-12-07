@@ -1,0 +1,17 @@
+{
+  "byte_identical_output_files": [
+    "coefficients.csv",
+    "coefficients.png",
+    "daily_primary.csv",
+    "monthly.csv",
+    "monthly_faults.png",
+    "plant_summary.csv",
+    "precision_recall.png",
+    "results.json",
+    "selected_results.csv",
+    "test.csv",
+    "train.csv",
+    "validation.csv"
+  ],
+  "passed": true
+}

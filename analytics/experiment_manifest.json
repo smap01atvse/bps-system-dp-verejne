@@ -1,0 +1,20 @@
+{
+  "analysis_completed_on": "2026-11-30",
+  "method": "retrospective next-recorded-outcome classification",
+  "data_cutoff": "2026-07-14",
+  "source_sha256": "fe3d7c8a7846fc4fce9963dac827ef520945a33cf16bdfbf91b0619ae52c9d03",
+  "source_modified": false,
+  "azure_import_performed": false,
+  "production_model_deployed": false,
+  "checks_passed": 8,
+  "full_runs_compared": 2,
+  "csv_replay_passed": true,
+  "preprocessing_amendment": "Definition-name epochs added after data audit; frozen hyperparameters and date cuts unchanged.",
+  "code_sha256": {
+    "analyze.py": "90e00ffdb40a7359a4392f805c4bb3d41e1768c6f89d039d26063b3c206e0a39",
+    "test_analysis.py": "9166107b8358c0fe6c3ab5f40b06fe47bf91f71f17961528ab8b97973476a583",
+    "reproduce_from_csv.py": "d26200299db64179a142fa26a2ff955df2a40c75d4531c7212b5e5e6c2c7cef4",
+    "requirements.txt": "5c2c3c0a7035c8c8b0dc8ba8f72d459d126e253d4fe9b7dd1d823e712d4155a7",
+    "PROTOKOL_PRED_VYPOCTEM.md": "72032ab842a79609ae306fef612ad5f1a2e4f76b415435f7fca7d4abc603ccc1"
+  }
+}

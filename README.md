@@ -1,10 +1,10 @@
-# Kontroly bioplynových stanic – Přehledy, exporty a provozní sdělení
+# Kontroly bioplynových stanic – Výsledná verze aplikace
 
 Zdrojový projekt `bps-system` k diplomové práci **Softwarové řešení pro podporu kontroly bioplynových stanic** (FIS VŠE, 2026). Aplikace vznikla pro potřeby společnosti EFG. Klient používá React a Vite, API NestJS a TypeScript, databázovou vrstvu Prisma ORM 6.19.3 a SQL Server / Azure SQL.
 
 ## Rozsah této verze
 
-Funkce I3 rozšiřují manažerské přehledy, export do Excelu, předávání souborů na SharePoint a provozní sdělení. Součástí vydání jsou i následné úpravy rozhraní.
+Výsledná verze obsahuje funkce všech čtyř iterací, následné úpravy rozhraní a závěrečné ověření. V adresáři analytics je navíc samostatný experiment z kapitoly 7 diplomové práce.
 
 Čtvrtá iterace je v práci vymezena obdobím 17.–28. 8. 2026. Závěrečné ověření v prosinci je popsáno samostatně. Databázové schéma obsahuje migrace 001–014; poslední má identifikátor `202608190014_reporting_notices_sharepoint`. Jejich úplné názvy a kontrolní součty jsou v [migrační evidenci](docs/verification/migrace.csv).
 
@@ -62,6 +62,7 @@ Podrobný postup, instalace systémových závislostí pro Chromium a zaznamenan
 | `deploy/` | Konfigurační šablony nasazení |
 | `docs/` | Dokumentace, scénáře a výsledky ověřování |
 | `.github/workflows/` | Konfigurace automatizovaných kontrol CI |
+| `analytics/` | Analytický experiment, skripty a odvozené výsledky |
 
 ### Provozní konfigurace
 
@@ -91,5 +92,25 @@ python3 docs/performance/performance-tests/run-local.py \
 ```
 
 SQL zátěž má [samostatný návod](docs/performance/performance-tests/README.md) včetně obou profilů. Spouští se jen na izolované, plně migrované `bps_test`. Nové výsledky ukládejte mimo dodaný protokol.
+
+### Analýza provozních dat (kapitoly 4.5 a 7)
+
+Samostatný experiment odhaduje stav příštího zaznamenaného výsledku kontroly pomocí logistické regrese. Byl dokončen 30. 11. 2026. Nejde o funkci nasazenou v aplikaci. Používá Python 3.12 a verze knihoven uvedené v [requirements.txt](analytics/requirements.txt).
+
+Z kořene projektu lze modelovou část zopakovat bez provozní databáze:
+
+```bash
+cd analytics
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python reproduce_from_csv.py --results results
+.venv/bin/python -m unittest -v test_analysis.py
+```
+
+Ve Windows použijte `.venv\Scripts\python.exe`. Úplné opakování extrakce vyžaduje původní kopii SQLite, která není v příloze. Postup, kontrolní součet této kopie a omezení interpretace jsou v [návodu experimentu](analytics/README.md). Protokol, datový slovník a odvozené výsledky jsou ve stejném adresáři. Odvozená provozní data nejsou automaticky určena k veřejnému šíření.
+
+## Předání elektronické přílohy
+
+[Popis větví a podkladů k příloze B](docs/PREDANI.md) uvádí mapování na diplomovou práci a postup přípravy repozitáře. Uvedené větve jsou samostatné předávané verze; konkrétní odkaz na GitHub a identifikátor commitu se doplní až po skutečném vytvoření repozitáře.
 
 Konfigurační soubory s hesly, tokeny a skutečnými připojovacími řetězci se do repozitáře neukládají.
