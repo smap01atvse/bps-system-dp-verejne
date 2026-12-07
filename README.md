@@ -1,12 +1,12 @@
-# Kontroly bioplynových stanic – Identifikace zařízení a práce při výpadku
+# Kontroly bioplynových stanic – Hodnocení závad a servis
 
 Zdrojový projekt `bps-system` k diplomové práci **Softwarové řešení pro podporu kontroly bioplynových stanic** (FIS VŠE, 2026). Aplikace vznikla pro potřeby společnosti EFG. Klient používá React a Vite, API NestJS a TypeScript, databázovou vrstvu Prisma ORM 6.19.3 a SQL Server / Azure SQL.
 
 ## Rozsah této verze
 
-Funkce I1 rozšiřuje QR identifikace zařízení, fotografie, referenční dokumentace a místní uchování a synchronizace rozpracovaných výsledků.
+Funkce I2 rozšiřuje hodnocení reportů, potvrzení závad, servisní inspekce a e-mailová oznámení přes Microsoft Graph.
 
-Období iterace podle harmonogramu práce: 15.–28. 7. 2026. Databázové schéma obsahuje migrace 001–012; poslední má identifikátor `202607190012_fieldwork`. Jejich úplné názvy a kontrolní součty jsou v [migrační evidenci](docs/verification/migrace.csv).
+Období iterace podle harmonogramu práce: 29. 7.–14. 8. 2026. Databázové schéma obsahuje migrace 001–013; poslední má identifikátor `202608030013_report_service_inspections`. Jejich úplné názvy a kontrolní součty jsou v [migrační evidenci](docs/verification/migrace.csv).
 
 ## První spuštění
 
@@ -65,7 +65,7 @@ Podrobný postup, instalace systémových závislostí pro Chromium a zaznamenan
 
 ## Dokumentace
 
-- [Rozcestník dokumentace](docs/README.md) a [popis iterace I2](docs/iterace/I2/README.md).
+- [Rozcestník dokumentace](docs/README.md) a [popis iterace I3](docs/iterace/I3/README.md).
 - [Architektura](docs/spolecne/ARCHITEKTURA.md), [databáze](docs/spolecne/DATABAZE.md), [bezpečnost](docs/spolecne/BEZPECNOST.md) a [uživatelská příručka](docs/spolecne/UZIVATELSKA_PRIRUCKA.md).
 - [Nasazení](docs/spolecne/NASAZENI.md), [obnova](docs/spolecne/OBNOVA.md), [výsledky technických zkoušek](docs/verification/README.md) a [uživatelské ověření](docs/acceptance/README.md).
 

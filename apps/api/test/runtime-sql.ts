@@ -37,6 +37,10 @@ export async function verifyRuntimeSql(db: Database) {
   for (const statement of [
     "UPDATE dbo.AuditEvent SET action='FORGED'",
     "DELETE FROM dbo.Inspection",
+    "DELETE FROM dbo.ServiceInspection",
+    "UPDATE dbo.ServiceInspectionItem SET note=N'FORGED'",
+    "DELETE FROM dbo.NotificationEvent",
+    "UPDATE dbo.ReportReview SET comment=N'FORGED'",
     "UPDATE dbo.Bootstrap SET id=id",
     "CREATE TABLE dbo.__forbidden(id int)",
   ]) {

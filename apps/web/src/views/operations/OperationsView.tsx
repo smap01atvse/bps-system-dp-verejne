@@ -1,3 +1,4 @@
+import { ServiceInspectionHistory } from "../../features/service/ServiceInspectionHistory";
 import { AuditPage } from "../../features/audit/AuditPage";
 import { InspectionsPage } from "../../features/inspections/InspectionsPage";
 import { ReadingsPage } from "../../features/readings/ReadingsPage";
@@ -10,6 +11,7 @@ import { LocationsPage } from "../../features/locations/LocationsPage";
 import type { Me, Plant } from "../../shared/api/models";
 import { OperationsNavigation } from "./OperationsNavigation";
 export type OperationsTab =
+  | "faults"
   | "tasks"
   | "inspections"
   | "task-groups"
@@ -77,8 +79,9 @@ export function OperationsView({
       {tab === "tasks" && (
         <TasksPage key={plantId} plantId={plantId} canManage={canManage} />
       )}
+      {tab === "faults" && <ServiceInspectionHistory key={plantId} plantId={plantId} plantName={plants.find(p=>p.id===plantId)?.name} timeZone={plants.find(p=>p.id===plantId)?.timeZone}/>}
       {tab === "inspections" && (
-        <InspectionsPage key={plantId} plantId={plantId} />
+        <InspectionsPage key={plantId} plantId={plantId} canReview={me.roleCode!=="OPERATOR"} />
       )}
       {tab === "readings" && (
         <ReadingsPage key={plantId} plantId={plantId} timeZone={plants.find((p) => p.id === plantId)?.timeZone ?? "UTC"} canCorrect={canManage} />

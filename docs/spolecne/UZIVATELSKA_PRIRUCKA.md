@@ -19,3 +19,11 @@ Zařízení se ověřuje aktuálním QR štítkem. Kamera načte kód, při pot�
 Při výpadku musí být výkon již otevřený a potřebné zařízení ověřené. Rozpracovaný formulář se uchová místně. Po návratu spojení se provede synchronizace a případný konflikt se řeší podle aktuálního stavu serveru. Nové ověření a fotografie potřebují síť. Místní kopie není záloha databáze.
 
 Vyplněné okruhy lze vybírat k odeslání přímo pod plánem. Po odeslání veškeré vlastní práce se zobrazí závěrečná karta. Dříve dokončené okruhy se odesílají pod původním provozním dnem; tento postup neslouží k doplňování starých rozpracovaných kontrol.
+
+## Hodnocení a servis
+
+Ve Správě provozu hodnotitel otevře report a jeho hodnocení. Výchozí filtr Jen závady zobrazí mírné a závažné závady, Všechny kontroly přidá ostatní výsledky. Pro každou položku lze upravit posouzený stav, potřebu vlastního či externího servisu a poznámku. Původní výsledek zůstává zachován.
+
+Hlavní pohled Servisní inspekce obsahuje potvrzené závady vyžadující servis. Poznámka z hodnocení se předvyplní v poznámce k opravě. Výchozí volba Opraveno je Ne. Odeslání společné inspekce uloží výsledky jednotlivých položek: Ano případ uzavře, Ne ponechá závadu otevřenou. Operátor může zapisovat opravy mírných závad přidělených okruhů; závažné v tomto rozsahu čte. Vyšší role řeší obě závažnosti v povolené BPS.
+
+Vnitřní záložka Servisní inspekce ve Správě provozu zobrazuje odeslané inspekce a souhrn Opraveno celkem. E-mail informuje oprávněné příjemce o potvrzené závažné závadě nebo odeslané servisní inspekci.

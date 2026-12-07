@@ -71,6 +71,7 @@ export async function galleryApi(path: string, init: RequestInit = {}) {
     return {id:`s-${targetTask}`,taskId:targetTask,date:"2026-11-22",postponed:targetTask === "t1"};
   }
   if (init.method && init.method !== "GET") throw new Error("Toto je náhled se syntetickými daty. Správní změny se neukládají.");
+  if (/^\/devices\/d\d+\/resources(?:\?|$)/.test(path)) return { files: [], documentationUrl: null };
   if(path === "/plants") return [plant];
   if(path.startsWith("/locations?")) return locations;
   if(path.startsWith("/devices?")) return devices;
@@ -90,7 +91,7 @@ export async function galleryApi(path: string, init: RequestInit = {}) {
   if(path.includes("/plan?")) return {plantId:"p1",date:"2026-11-21",today:"2026-11-21",timeZone:plant.timeZone,serverTime:"2026-11-21T08:00:00Z",groups:groups.map((g,i)=>{const e=execution(i);return {...g,assignmentStatus:"ASSIGNED",performerName:"Operátor A",performerId:"u1",executionId:e.id,version:1,state:e.state,canStart:false,summary:e.summary,items:e.items};})};
   if(/^\/executions\/e\d+$/.test(path)) return execution(Number(path.slice(-1))-1);
   if(path.startsWith("/inspections?")) return {items:[report],page:1,total:1};
-  if(path === "/inspections/i1") {const e=execution(0);return {...report,groups:[{...e,businessDate:report.businessDate,state:"SUBMITTED",canEdit:false,items:e.items.map((it,i)=>({...it,result:{outcome:i===2?"INFO":"OK",comment:i===2?"Zařízení odstaveno.":null,numericValue:null,readingId:null}}))}],readingCorrections:[]};}
+  if(path === "/inspections/i1") {const e=execution(0);return {...report,groups:[{...e,businessDate:report.businessDate,state:"SUBMITTED",canEdit:false,items:e.items.map((it,i)=>({...it,result:{outcome:i===2?"INFO":"OK",comment:i===2?"Zařízení odstaveno.":null,numericValue:null,readingId:null,observedAt:"2026-11-20T10:30:00Z"}}))}],readingCorrections:[]};}
   if(path.startsWith("/users?")) return {items:users,total:users.length,page:1};
   if(path.endsWith("/performers")) return users.map(({id,displayName,roleCode})=>({id,displayName,roleCode}));
   if(path.endsWith("/assignments")) return {groupVersion:2,today:"2026-11-21",timeZone:plant.timeZone,items:[{id:"a1",plantId:"p1",taskGroupId:path.split("/")[2],performerId:"u1",validFromDate:"2026-11-01",validToDate:null,createdBy:"u5",createdAt:"2026-11-01T08:00:00Z",version:1}]};

@@ -50,9 +50,29 @@ export async function verifyHttpSql(db: Database, identity: Identity) {
       .sign(key.privateKey);
   };
   const adminToken = await token(identity.objectId);
+  // Test-only diagnostics: preserve the original failure without printing SQL,
+  // arguments, connection strings or credentials.
+  const databaseErrors: Record<string, string>[] = [];
+  const diagnosticDb = db.$extends({ query: {
+    $allOperations: async ({ model, operation, args, query }) => {
+      try { return await query(args); }
+      catch (error) {
+        const e = error as { code?: unknown; meta?: Record<string, unknown> };
+        const details: Record<string, string> = { operation, ...(model ? { model } : {}) };
+        if (typeof e.code === "string" && /^P[0-9]{4}$/.test(e.code)) details.code = e.code;
+        for (const key of ["field_name", "constraint", "target", "code"]) {
+          const value = e.meta?.[key];
+          const safe = Array.isArray(value) ? value.join(",") : value;
+          if (typeof safe === "string" && /^[A-Za-z0-9_.,()[\] -]{1,200}$/.test(safe)) details[key] = safe;
+        }
+        databaseErrors.push(details);
+        throw error;
+      }
+    },
+  } });
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(Database)
-    .useValue(db)
+    .useValue(diagnosticDb)
     .overrideProvider(Clock)
     .useValue({ now: () => now })
     .overrideProvider(TokenVerifier)
@@ -76,6 +96,7 @@ export async function verifyHttpSql(db: Database, identity: Identity) {
       expected = 201,
       extra: Record<string, string> = {},
     ) {
+      databaseErrors.length = 0;
       const response = await fetch(base + "/api" + path, {
         method,
         headers: {
@@ -89,7 +110,8 @@ export async function verifyHttpSql(db: Database, identity: Identity) {
       assert.equal(
         response.status,
         expected,
-        method + " " + path + " " + JSON.stringify(data),
+        method + " " + path + " " + JSON.stringify(data) +
+          " databaseDiagnostics=" + JSON.stringify(databaseErrors),
       );
       return data as T;
     }
@@ -419,6 +441,23 @@ export async function verifyHttpSql(db: Database, identity: Identity) {
       200,
     );
     assert.equal(history.total, 1);
+    // Corrected I3 goes through the actual controller and SQL-backed report.
+    const assessments=detail.groups.flatMap(g=>g.items).filter(i=>i.result?.outcome).map((i,index)=>({occurrenceId:i.occurrenceId!,outcome:index===0?"MINOR":i.result!.outcome!,serviceMode:index===0?"INTERNAL":"NONE",comment:"HTTP report assessment"}));
+    const reviewBody={id:randomUUID(),expectedRevision:0,state:"REVIEWED",comment:"",assessments};
+    await call("POST",`/inspections/${report.id}/reviews`,reviewBody,operatorToken,403);
+    await call("POST",`/inspections/${report.id}/reviews`,reviewBody,adminToken,201);
+    await call("POST",`/inspections/${report.id}/reviews`,reviewBody,adminToken,201);
+    const cases=await call<Out<"listServiceCases">>("GET",`/service-cases?plantId=${plant.id}`,undefined,operatorToken,200);
+    assert.equal(cases.length,1);
+    const serviceBody={id:randomUUID(),plantId:plant.id,items:cases.map(f=>({faultId:f.id,expectedVersion:f.version,repaired:true,note:"HTTP repair"}))};
+    await call("POST","/service-inspections",serviceBody,operatorToken,201);
+    await call("POST","/service-inspections",serviceBody,operatorToken,201);
+    const serviceHistory=await call<Out<"listServiceInspections">>("GET",`/service-inspections?plantId=${plant.id}`,undefined,adminToken,200);
+    assert.equal(serviceHistory.total,1);
+    assert.equal(serviceHistory.items[0]!.items[0]!.repaired,true);
+    const afterReview=await call<Out<"getInspection">>("GET",`/inspections/${report.id}`,undefined,operatorToken,200);
+    assert.deepEqual(afterReview.groups.flatMap(g=>g.items).map(i=>i.result),detail.groups.flatMap(g=>g.items).map(i=>i.result));
+
     await call("GET", `/inspections/${report.id}`, undefined, otherToken, 404);
     await call(
       "GET",

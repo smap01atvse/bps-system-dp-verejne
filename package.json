@@ -30,7 +30,8 @@
     "recovery:verify": "node scripts/recovery-snapshot.mjs verify",
     "test:operations": "node --test scripts/operations.test.mjs",
     "test:upgrade": "node scripts/test-upgrade.mjs",
-    "test:sql:clean": "node --env-file-if-exists=.env.test scripts/test-isolated-sql.mjs"
+    "test:sql:clean": "node --env-file-if-exists=.env.test scripts/test-isolated-sql.mjs",
+    "notifications:once": "node --env-file=.env apps/api/dist/src/service/dispatch.js"
   },
   "dependencies": {
     "@prisma/client": "6.19.3"

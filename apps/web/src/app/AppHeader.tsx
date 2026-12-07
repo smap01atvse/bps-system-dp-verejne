@@ -1,8 +1,8 @@
 import { logout } from "../shared/api/auth";
 import { Icon, roleLabels } from "../shared/components/ui";
 export function AppHeader({ view, setView, roleCode, displayName, onError }: {
-  view: "technical" | "operations";
-  setView: (view: "technical" | "operations") => void;
+  view: "technical" | "operations" | "service";
+  setView: (view: "technical" | "operations" | "service") => void;
   roleCode: string;
   displayName: string;
   onError: (message: string) => void;
@@ -30,9 +30,7 @@ export function AppHeader({ view, setView, roleCode, displayName, onError }: {
               Správa provozu
             </button>
           )}
-          <button disabled title="Zatím není dostupné">
-            Servisní inspekce
-          </button>
+          {<button aria-pressed={view === "service"} onClick={() => setView("service")}>Servisní inspekce</button>}
         </nav>
         <div className="account">
           <img className="account-icon" src="/icons/uzivatel_grey.svg" alt="" />

@@ -107,7 +107,18 @@ try {
   cpSync("prisma/migrations/202607080010_schedule_exceptions",join(tmp,"migrations","202607080010_schedule_exceptions"),{recursive:true});
   cpSync("prisma/migrations/202607090011_future_task_version_correction",join(tmp,"migrations","202607090011_future_task_version_correction"),{recursive:true});
   cpSync("prisma/migrations/202607190012_fieldwork",join(tmp,"migrations","202607190012_fieldwork"),{recursive:true});
+  const thirteen="202608030013_report_service_inspections";
+  cpSync("prisma/migrations/"+thirteen,join(tmp,"migrations",thirteen),{recursive:true});
+  const file13=join(tmp,"migrations",thirteen,"migration.sql"),original13=readFileSync(file13,"utf8");
+  writeFileSync(file13,original13.replace("COMMIT TRAN;","THROW 51999, 'Injected 013 failure', 1;\nCOMMIT TRAN;"));
+  prisma(["migrate","deploy"],"04-injected-013-failure",1);
+  const [rolled13]=await db.$queryRaw`SELECT OBJECT_ID('dbo.ServiceInspection') objectId`;
+  if(rolled13.objectId!==null)throw Error("Migration 013 did not roll back new tables");
+  prisma(["migrate","resolve","--rolled-back",thirteen],"04-resolve-013-failure");
+  writeFileSync(file13,original13);
   prisma(["migrate", "deploy"], "04-upgrade");
+  const [serviceSchema] = await db.$queryRaw`SELECT COL_LENGTH('dbo.ServiceInspectionItem','faultId') value`;
+  if(serviceSchema.value!==16)throw Error("Migration 013 missing");
   prisma(["migrate", "deploy"], "05-idempotent-deploy");
   const upgradedDevice=await db.device.findUniqueOrThrow({where:{id:legacyDeviceId}});
   if(upgradedDevice.qrIdentifier!==legacyQr || upgradedDevice.qrCode!=="UPGRADE00001") throw Error("QR backfill changed device identity or code mismatch");
@@ -133,7 +144,7 @@ try {
         database: name,
         verifiedAt: new Date().toISOString(),
         baseline: 6,
-        target: 12,
+        target: 13,
         ddlRollback: true,
         legacyBackfill: true,
         repeatedDeploy: true,

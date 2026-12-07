@@ -10,6 +10,8 @@ Odeslaný report zachovává výsledky i potřebné údaje katalogu. Odečet mot
 
 Fotografie jsou uloženy binárně v `FieldAttachment.content`, dokumentace odkazem v `DeviceDocument.url`. `DeviceVerification` eviduje ověření zařízení a `SyncReceipt` chrání opakované požadavky před duplicitou.
 
+Hodnocení `ReportReview` je odděleno od původního výsledku. `ConfirmedFault` představuje potvrzenou závadu, `ServiceInspection` a položky uchovávají společné odeslání opravy. Události a pokusy o oznámení mají vlastní evidenci.
+
 ## Migrační řada
 
 | Název | Datum v identifikátoru | Přírůstek |
@@ -26,8 +28,9 @@ Fotografie jsou uloženy binárně v `FieldAttachment.content`, dokumentace odka
 | `202607080010_schedule_exceptions` | 2026-07-08 | I1 |
 | `202607090011_future_task_version_correction` | 2026-07-09 | I1 |
 | `202607190012_fieldwork` | 2026-07-19 | I2 |
+| `202608030013_report_service_inspections` | 2026-08-03 | I3 |
 
-Na konci I2 obsahuje schéma 12 migrací. Datum uvedené v tabulce je součástí identifikátoru migrace. Přehled [migrací](../verification/migrace.csv) zahrnuje kontrolní součty.
+Na konci I3 obsahuje schéma 13 migrací. Datum uvedené v tabulce je součástí identifikátoru migrace. Přehled [migrací](../verification/migrace.csv) zahrnuje kontrolní součty.
 
 ## Aktualizace
 

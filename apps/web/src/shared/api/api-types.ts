@@ -1,4 +1,68 @@
 export interface paths {
+    "/inspections/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getReportReviews"];
+        put?: never;
+        post: operations["reviewReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/service-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listServiceCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/service-inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listServiceInspections"];
+        put?: never;
+        post: operations["submitServiceInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plants/{id}/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/executions/{id}/device-verifications": {
         parameters: {
             query?: never;
@@ -603,6 +667,530 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getReportReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        canReview: boolean;
+                        restricted?: boolean;
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            inspectionId: string;
+                            revision: number;
+                            state: string;
+                            comment: string;
+                            /** Format: uuid */
+                            actorId: string;
+                            actorName: string;
+                            createdAt: string;
+                            assessments: {
+                                /** Format: uuid */
+                                occurrenceId: string;
+                                /** @enum {string} */
+                                outcome: "OK" | "MINOR" | "MAJOR" | "INFO";
+                                /** @default  */
+                                comment: string;
+                                /**
+                                 * @default NONE
+                                 * @enum {string}
+                                 */
+                                serviceMode: "NONE" | "INTERNAL" | "EXTERNAL";
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reviewReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    id: string;
+                    expectedRevision: number;
+                    /** @enum {string} */
+                    state: "REVIEWED" | "ARCHIVED";
+                    /** @default  */
+                    comment: string;
+                    assessments: {
+                        /** Format: uuid */
+                        occurrenceId: string;
+                        /** @enum {string} */
+                        outcome: "OK" | "MINOR" | "MAJOR" | "INFO";
+                        /** @default  */
+                        comment: string;
+                        /**
+                         * @default NONE
+                         * @enum {string}
+                         */
+                        serviceMode: "NONE" | "INTERNAL" | "EXTERNAL";
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listServiceCases: {
+        parameters: {
+            query: {
+                plantId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        inspectionId: string;
+                        /** Format: uuid */
+                        occurrenceId: string;
+                        /** Format: uuid */
+                        reviewId: string;
+                        /** Format: uuid */
+                        plantId: string;
+                        /** Format: uuid */
+                        taskGroupId: string;
+                        /** @enum {string} */
+                        severity: "MINOR" | "MAJOR";
+                        /** @enum {string} */
+                        serviceMode: "INTERNAL" | "EXTERNAL";
+                        note: string;
+                        state: string;
+                        version: number;
+                        createdAt: string;
+                        title: string;
+                        deviceName: string;
+                        reporterName: string;
+                        operatorValue: string;
+                        canRepair: boolean;
+                    }[];
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listServiceInspections: {
+        parameters: {
+            query: {
+                plantId: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        page: number;
+                        total: number;
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            plantId: string;
+                            /** Format: uuid */
+                            actorId: string;
+                            actorName: string;
+                            createdAt: string;
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                faultId: string;
+                                /** Format: uuid */
+                                reviewId: string;
+                                faultVersion: number;
+                                severity: string;
+                                serviceMode: string;
+                                reviewNote: string;
+                                repaired: boolean;
+                                note: string;
+                                title: string;
+                                deviceName: string;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    submitServiceInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: uuid */
+                    plantId: string;
+                    items: {
+                        /** Format: uuid */
+                        faultId: string;
+                        expectedVersion: number;
+                        repaired: boolean;
+                        note: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        eventId: string;
+                        kind: string;
+                        state: string;
+                        attempts: number;
+                        lastError: string | null;
+                        createdAt: string;
+                    }[];
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getDeviceVerifications: {
         parameters: {
             query?: never;
@@ -1980,6 +2568,7 @@ export interface operations {
                             /** Format: uuid */
                             performerId: string;
                             performerName: string;
+                            reviewState?: string;
                             performerEmail: string | null;
                             /** Format: date */
                             businessDate: string;
@@ -2072,6 +2661,7 @@ export interface operations {
                         /** Format: uuid */
                         performerId: string;
                         performerName: string;
+                        reviewState?: string;
                         performerEmail: string | null;
                         /** Format: date */
                         businessDate: string;

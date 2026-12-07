@@ -12,7 +12,7 @@ createRoot(document.getElementById("root")!).render(
       me={{
         id: "u1",
         displayName: "Testovací operátor",
-        roleCode: new URLSearchParams(window.location.search).get("role") === "ADMIN" ? "ADMIN" : "OPERATOR",
+        roleCode:(["ADMIN","SUPERVISOR","TECHNICIAN","MANAGER"] as const).find(r=>r===new URLSearchParams(window.location.search).get("role"))??"OPERATOR",
         plants: [plant],
       }}
     />

@@ -23,4 +23,8 @@ Ověří se přihlášení, `/api/me`, správná BPS, vyplnění a odeslání re
 
 Při kontrole se ověří také fyzická kamera, QR, fotografie a návrat spojení. Provoz musí používat HTTPS a oprávnění kamery.
 
+## Pravidelné odesílání oznámení
+
+Worker je jednorázový proces. Plánovač, například systemd timer, jej spouští pravidelně s runtime konfigurací. Jeho souběh a výsledky se sledují v evidenci pokusů. V této verzi I3 se nastavení plánovače připravuje samostatně; samotné API frontu neodesílá. Příkaz a nastavení jsou v [GRAPH_MAIL_I3.md](GRAPH_MAIL_I3.md).
+
 Při návratu k předchozí verzi musí být web, API a schéma kompatibilní. DB se nevrací automaticky ani resetem. Postup obnovy popisuje [OBNOVA.md](OBNOVA.md).

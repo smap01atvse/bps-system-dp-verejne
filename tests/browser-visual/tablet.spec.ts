@@ -131,8 +131,8 @@ test("operations navigation is independent from the technical view", async ({
     page.getByRole("button", { name: "Zařízení", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(
-    page.getByRole("button", { name: "Servisní inspekce", exact: true }),
-  ).toBeDisabled();
+    page.getByRole("navigation", { name: "Pohled aplikace" }).getByRole("button", { name: "Servisní inspekce", exact: true }),
+  ).toBeEnabled();
   await expect(
     page.getByRole("button", { name: "Poznámky", exact: true }),
   ).toHaveCount(0);

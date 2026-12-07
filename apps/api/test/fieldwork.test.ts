@@ -59,3 +59,45 @@ test("device documentation accepts HTTPS links without credentials", () => {
   ])
     assert.equal(documentInput.safeParse({ ...base, url }).success, false);
 });
+
+
+test("reference photos can be added today before any execution, replayed once and remain device resources", async () => {
+  const { FieldworkService } = await import("../src/fieldwork/fieldwork");
+  const { randomUUID } = await import("node:crypto");
+  const plantId = randomUUID(), deviceId = randomUUID(), actorId = randomUUID();
+  let roleCode = "SUPERVISOR";
+  let membership = true;
+  const files: Record<string, unknown>[] = [], audits: Record<string, unknown>[] = [];
+  const tx = {
+    $queryRaw: async () => [],
+    user: { findUnique: async () => ({ id: actorId, active: true, roleCode, userPlants: membership ? [{ plantId }] : [] }) },
+    plant: { findUnique: async () => ({ id: plantId, active: true, timeZone: "Europe/Prague" }) },
+    device: { findUnique: async () => ({ id: deviceId, active: true, plantId }) },
+    fieldAttachment: {
+      findUnique: async ({ where }: { where: { id: string } }) => files.find((f) => f.id === where.id),
+      count: async () => files.length,
+      create: async ({ data }: { data: Record<string, unknown> }) => { const f = { ...data, createdAt: new Date() }; files.push(f); return f; },
+      findMany: async () => files,
+    },
+    deviceDocument: { findMany: async () => [] },
+    auditEvent: { create: async ({ data }: { data: Record<string, unknown> }) => { audits.push(data); } },
+  };
+  const db = { ...tx, $transaction: async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx) };
+  const service = new FieldworkService(db as unknown as import("../src/database").Database,
+    { now: () => { throw new Error("Reference uploads must not depend on the execution day"); } });
+  const identity = { tenantId: randomUUID(), objectId: randomUUID() };
+  const image = await sharp({ create: { width: 40, height: 30, channels: 3, background: "#6699aa" } }).png().toBuffer();
+  const body = { id: randomUUID(), title: "Referenční zařízení", mime: "image/png", base64: image.toString("base64") };
+  const first = await service.addFile(identity, deviceId, body);
+  assert.equal(first.kind, "REFERENCE");
+  assert.equal(files[0]!.occurrenceId, null);
+  await service.addFile(identity, deviceId, body);
+  assert.equal(files.length, 1);
+  assert.equal(audits.length, 1);
+  assert.equal((await service.resources(identity, deviceId)).files[0]!.id, body.id);
+  roleCode = "OPERATOR";
+  await assert.rejects(service.addFile(identity, deviceId, { ...body, id: randomUUID() }));
+  roleCode = "SUPERVISOR"; membership = false;
+  await assert.rejects(service.addFile(identity, deviceId, { ...body, id: randomUUID() }));
+  assert.equal(files.length, 1);
+});

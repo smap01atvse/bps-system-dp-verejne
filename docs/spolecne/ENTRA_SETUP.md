@@ -20,7 +20,7 @@ VITE proměnné jsou veřejnou součástí webového buildu. Po změně registra
 
 ## E-mail v reportu
 
-Registrace API může přidat volitelný claim `email` pro access token. Pouhé přidání do ID tokenu SPA nestačí. Server využívá pouze již ověřený token. Chybějící claim nebrání přihlášení, starší reporty se zpětně nedoplňují.
+Registrace API může přidat volitelný claim `email` pro access token. Pouhé přidání do ID tokenu SPA nestačí. Server využívá pouze již ověřený token. Chybějící claim nebrání přihlášení, starší reporty se zpětně nedoplňují. Adresa pro oznámení se zjišťuje samostatně přes Graph.
 
 ## Kontrola konfigurace
 

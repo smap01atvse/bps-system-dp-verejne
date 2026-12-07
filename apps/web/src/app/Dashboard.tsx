@@ -1,3 +1,4 @@
+import { ServiceInspectionsPage } from "../features/service/ServiceInspectionsPage";
 import { Outbox } from "../features/fieldwork/Outbox";
 import { useEffect, useState } from "react";
 import { listPlants } from "../shared/api/api-client";
@@ -14,7 +15,7 @@ import {
 } from "../views/technical/TechnicalView";
 export function Dashboard({ me }: { me: Me }) {
   const canOperate = me.roleCode !== "OPERATOR";
-  const [view, setView] = useState<"technical" | "operations">(
+  const [view, setView] = useState<"technical" | "operations" | "service">(
     canOperate ? "operations" : "technical",
   );
   const [operationsTab, setOperationsTab] = useState<OperationsTab>("tasks");
@@ -68,7 +69,7 @@ export function Dashboard({ me }: { me: Me }) {
         </div>
         <Outbox />
         <ErrorMessage message={error} />
-        {view === "technical" ? (
+        {view === "service" ? <ServiceInspectionsPage key={plantId} plantId={plantId} actorName={me.displayName} timeZone={plants.find((p) => p.id === plantId)?.timeZone ?? "UTC"}/> : view === "technical" ? (
           <TechnicalView
             me={me}
             timeZone={plants.find((p) => p.id === plantId)?.timeZone ?? "UTC"}

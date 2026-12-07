@@ -52,3 +52,23 @@ DENY UPDATE, DELETE ON dbo.DeviceVerification TO [bps_runtime];
 DENY UPDATE, DELETE ON dbo.FieldAttachment TO [bps_runtime];
 DENY UPDATE, DELETE ON dbo.DeviceDocument TO [bps_runtime];
 DENY UPDATE, DELETE ON dbo.SyncReceipt TO [bps_runtime];
+
+-- I3 report review and immutable notification evidence (clean migration 013).
+GRANT INSERT ON dbo.ReportReview TO bps_runtime;
+DENY UPDATE, DELETE ON dbo.ReportReview TO bps_runtime;
+GRANT INSERT, UPDATE ON dbo.NotificationDelivery TO bps_runtime;
+DENY DELETE ON dbo.NotificationDelivery TO bps_runtime;
+GRANT INSERT ON dbo.NotificationAttempt TO bps_runtime;
+DENY UPDATE, DELETE ON dbo.NotificationAttempt TO bps_runtime;
+
+-- I3 corrected report-driven service inspections (013).
+GRANT INSERT, UPDATE ON dbo.ConfirmedFault TO bps_runtime;
+DENY DELETE ON dbo.ConfirmedFault TO bps_runtime;
+GRANT INSERT ON dbo.ServiceInspection TO bps_runtime;
+GRANT INSERT ON dbo.ServiceInspectionItem TO bps_runtime;
+DENY UPDATE, DELETE ON dbo.ServiceInspection TO bps_runtime;
+DENY UPDATE, DELETE ON dbo.ServiceInspectionItem TO bps_runtime;
+
+
+GRANT INSERT ON dbo.NotificationEvent TO bps_runtime;
+DENY UPDATE, DELETE ON dbo.NotificationEvent TO bps_runtime;

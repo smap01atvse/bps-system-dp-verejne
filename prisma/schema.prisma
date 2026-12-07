@@ -351,3 +351,91 @@ model SyncReceipt {
   requestHash String @db.Char(64)
   createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
 }
+
+// I3: workflow projections with immutable evidence and transactional notifications.
+model ReportReview {
+  assessmentsJson String @db.NVarChar(Max)
+  id String @id @db.UniqueIdentifier
+  inspectionId String @db.UniqueIdentifier
+  revision Int
+  state String @db.NVarChar(12)
+  comment String @db.NVarChar(4000)
+  actorId String @db.UniqueIdentifier
+  requestHash String @db.Char(64)
+  createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+  @@unique([inspectionId, revision])
+}
+model NotificationDelivery {
+  id String @id @default(uuid()) @db.UniqueIdentifier
+  eventId String @db.UniqueIdentifier
+  plantId String @db.UniqueIdentifier
+  recipientId String @db.UniqueIdentifier
+  kind String @db.NVarChar(32)
+  state String @default("PENDING") @db.NVarChar(16)
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+  leaseUntil DateTime? @db.DateTime2
+  leaseToken String? @db.UniqueIdentifier
+  lastError String? @db.NVarChar(80)
+  createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+  @@unique([eventId, recipientId])
+  @@index([state, nextAttemptAt])
+}
+model NotificationAttempt {
+  id String @id @db.UniqueIdentifier
+  deliveryId String @db.UniqueIdentifier
+  attempt Int
+  state String @db.NVarChar(16)
+  errorCode String? @db.NVarChar(80)
+  createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+  @@index([deliveryId, createdAt])
+}
+
+// I3 corrected: confirmed report items and collectively submitted service inspections.
+model ConfirmedFault {
+  id String @id @default(uuid()) @db.UniqueIdentifier
+  inspectionId String @db.UniqueIdentifier
+  occurrenceId String @unique @db.UniqueIdentifier
+  plantId String @db.UniqueIdentifier
+  taskGroupId String @db.UniqueIdentifier
+  reviewId String @db.UniqueIdentifier
+  severity String @db.NVarChar(8)
+  serviceMode String @db.NVarChar(8)
+  note String @db.NVarChar(1000)
+  state String @default("OPEN") @db.NVarChar(12)
+  version Int @default(1)
+  createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+  @@index([plantId, state])
+}
+model ServiceInspection {
+  id String @id @db.UniqueIdentifier
+  plantId String @db.UniqueIdentifier
+  actorId String @db.UniqueIdentifier
+  actorName String @db.NVarChar(160)
+  requestHash String @db.Char(64)
+  createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+  @@index([plantId, createdAt])
+}
+model ServiceInspectionItem {
+  id String @id @default(uuid()) @db.UniqueIdentifier
+  serviceInspectionId String @db.UniqueIdentifier
+  faultId String @db.UniqueIdentifier
+  reviewId String @db.UniqueIdentifier
+  faultVersion Int
+  severity String @db.NVarChar(8)
+  serviceMode String @db.NVarChar(8)
+  reviewNote String @db.NVarChar(1000)
+  repaired Boolean
+  note String @db.NVarChar(1000)
+  @@unique([serviceInspectionId, faultId])
+  @@index([faultId])
+}
+
+model NotificationEvent {
+ id String @id @db.UniqueIdentifier
+ plantId String @db.UniqueIdentifier
+ kind String @db.NVarChar(32)
+ reviewId String? @db.UniqueIdentifier
+ serviceInspectionId String? @db.UniqueIdentifier
+ createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+}

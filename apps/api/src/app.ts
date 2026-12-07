@@ -1,3 +1,4 @@
+import { ServiceController, ServiceWorkflow } from "./service/service";
 import { FieldworkController, FieldworkService } from "./fieldwork/fieldwork";
 import { AuditController, AuditService } from "./audit/audit";
 import {
@@ -47,6 +48,7 @@ export class HealthController {
 }
 @Module({
   controllers: [
+    ServiceController,
     FieldworkController,
     AuditController,
     HealthController,
@@ -59,6 +61,7 @@ export class HealthController {
     ReadingsController,
   ],
   providers: [
+    ServiceWorkflow,
     FieldworkService,
     AuditService,
     ExecutionWorkflow,

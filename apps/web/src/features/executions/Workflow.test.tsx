@@ -303,7 +303,7 @@ it("history requests server-side date filters and renders original snapshot sepa
     summary: { ...summary, documented: 1, remainingRequired: 0 },
   };
   vi.mocked(api).mockImplementation(async (path) =>
-    path.startsWith("/inspections?")
+    path.endsWith("/reviews") ? {canReview:false,items:[]} : path.startsWith("/inspections?")
       ? { page: 1, total: 1, items: [report] }
       : {
           ...report,
@@ -342,9 +342,9 @@ it("history requests server-side date filters and renders original snapshot sepa
   fireEvent.click(
     await screen.findByRole("button", { name: "Detail inspekce" }),
   );
-  expect(await screen.findByText("Kontrola čerpadla")).toBeTruthy();
+  expect(await screen.findByText(/– Kontrola čerpadla/)).toBeTruthy();
   expect(screen.getByText(/Aktuálně účinný odečet: 16.0 h/)).toBeTruthy();
-  expect(screen.getByText(/Původní vazba: 15.5 h/)).toBeTruthy();
+  expect(screen.getByText(/Původní hodnota: 15.5 h/)).toBeTruthy();
   expect(screen.getByText("Zkontrolujte těsnost spojů.")).toBeTruthy();
 });
 

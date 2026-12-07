@@ -1,3 +1,4 @@
+import { Outbox } from "./Outbox";
 import "fake-indexeddb/auto";
 import { it, expect, vi, afterEach } from "vitest";
 import {
@@ -116,4 +117,22 @@ it("expired pending operation cannot be renewed by calling synchronization direc
  await expect(saveDraft("old",{expectedVersion:1,items:[{occurrenceId:"o",outcome:"OK",comment:null,numericValue:null}]},"Starý koncept")).rejects.toThrow();
  const [row]=await pendingDrafts();const now=Date.now();const clock=vi.spyOn(Date,"now").mockReturnValue(now+25*3600000);vi.mocked(api).mockClear();
  try{await expect(syncDraft(row!.key,row!.value)).rejects.toThrow("není dostupný");expect(api).not.toHaveBeenCalled();expect((await pendingDrafts())[0]!.expired).toBe(true);}finally{clock.mockRestore();}
+});
+
+it("rehydrates the offline outbox after remount and synchronizes the persisted operation once", async () => {
+ vi.mocked(api).mockRejectedValueOnce(new TypeError("offline"));
+ const body = { expectedVersion: 1, items: [{ occurrenceId: "o", outcome: "INFO" as const, comment: "Pozorování bez spojení", numericValue: null }] };
+ await expect(saveDraft("offline-execution", body, "Offline kontrola")).rejects.toThrow();
+ const originalRequest = vi.mocked(api).mock.calls[0]![1]!.body;
+ const first = render(<Outbox />);
+ await screen.findByText("Offline kontrola");
+ first.unmount();
+ render(<Outbox />);
+ await screen.findByText("Offline kontrola");
+ vi.mocked(api).mockResolvedValue({ id: "offline-execution", version: 2 });
+ fireEvent.click(screen.getByRole("button", { name: "Synchronizovat" }));
+ await waitFor(() => expect(screen.queryByRole("region", { name: "Místní fronta" })).toBeNull());
+ expect(vi.mocked(api).mock.calls).toHaveLength(2);
+ expect(vi.mocked(api).mock.calls[1]![1]!.body).toBe(originalRequest);
+ expect(await pendingDrafts()).toHaveLength(0);
 });

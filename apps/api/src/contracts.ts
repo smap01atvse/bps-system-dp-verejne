@@ -1,3 +1,4 @@
+import { serviceContracts } from "./service/contracts";
 import { fieldworkContracts } from "./fieldwork/contracts";
 import { auditContracts } from "./audit/audit";
 import { inspectionContracts } from "./inspections/contracts";
@@ -127,6 +128,7 @@ const assignment = z.object({
   version: z.number().int(),
 });
 export const apiContracts = [
+  ...serviceContracts,
   ...fieldworkContracts,
   ...auditContracts,
   ...taskContracts,

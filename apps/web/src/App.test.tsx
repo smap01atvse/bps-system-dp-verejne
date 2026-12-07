@@ -606,8 +606,8 @@ it("main views preserve the operations tab and keep administration out of the te
   ).toBe("page");
   await screen.findByRole("button", { name: "Přístup k BPS" });
   expect(
-    screen.getByRole("button", { name: "Servisní inspekce" }),
-  ).toHaveProperty("disabled", true);
+    within(screen.getByRole("navigation",{name:"Pohled aplikace"})).getByRole("button", { name: "Servisní inspekce" }),
+  ).toHaveProperty("disabled", false);
   expect(screen.queryByRole("button", { name: "Poznámky" })).toBeNull();
 });
 

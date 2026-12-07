@@ -1,8 +1,8 @@
-# Architektura I2
+# Architektura I3
 
 Aplikace je modulární monolit s odděleným webovým klientem a serverovým API. React a Vite zajišťují web, NestJS aplikační služby a Prisma přístup k SQL Serveru nebo Azure SQL. Projekt používá TypeScript, Node.js 24 a npm workspaces. Přihlášení zajišťuje Microsoft Entra ID přes MSAL; API ověřuje token a oprávnění u konkrétních dat.
 
-Vydání I2 poskytuje správu a provádění kontrol včetně QR, fotografií, dokumentace a místní fronty při výpadku. Web a API se sestavují odděleně a nasazují společně s odpovídajícím schématem.
+Vydání I3 poskytuje provádění kontrol, QR a fotografie, hodnocení reportů, potvrzené závady, servisní inspekce a oznámení. Web a API se sestavují odděleně a nasazují společně s odpovídajícím schématem.
 
 ## Členění projektu
 
@@ -23,3 +23,7 @@ Prohlížeč komunikuje přes HTTPS s nginx. Ten poskytuje sestavené soubory we
 ## Práce bez spojení
 
 IndexedDB uchovává rozepsané formuláře a nepotvrzené operace. Po připojení se znovu ověří oprávnění a zápis. Fotografie a nové ověření zařízení potřebují síť. Service worker zpřístupňuje statické soubory aplikace, ne databázovou zálohu.
+
+## E-mailový worker
+
+Oznámení čekají v databázové frontě. Samostatně spouštěný worker je předává Microsoft Graph a zaznamenává stav pokusů. Nastavení popisuje [e-mailová příručka](GRAPH_MAIL_I3.md).

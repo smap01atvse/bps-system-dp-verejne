@@ -1,10 +1,11 @@
+import {ReportReviewModal} from "../service/ReportReviewPanel";
 import { outcomeLabels } from "../../shared/components/OutcomeBadge";
 import { Pagination } from "../../shared/components/Pagination";
 import { useEffect, useState } from "react";
 import { listInspections } from "../../shared/api/api-client";
 import { PagePanel } from "../../shared/components/PagePanel";
 import { InspectionDetail } from "./InspectionDetail";
-export function InspectionsPage({ plantId }: { plantId: string }) {
+export function InspectionsPage({ plantId,canReview=false }: { plantId: string;canReview?:boolean }) {
   const [data, setData] =
       useState<Awaited<ReturnType<typeof listInspections>>>(),
     [page, setPage] = useState(1),
@@ -13,7 +14,8 @@ export function InspectionsPage({ plantId }: { plantId: string }) {
     [refresh, setRefresh] = useState(0),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [detail, setDetail] = useState<string>();
+    [detail, setDetail] = useState<string>(),
+    [reviewId,setReviewId]=useState<string>();
   useEffect(() => {
     let alive = true;
     setError("");
@@ -39,10 +41,11 @@ export function InspectionsPage({ plantId }: { plantId: string }) {
       .finally(() => {
         if (alive) setBusy(false);
       });
-    return () => {
+  return () => {
       alive = false;
     };
   }, [plantId, page, fromDate, toDate, refresh]);
+  function changed(){setRefresh(v=>v+1);}
   return (
     <>
       <PagePanel
@@ -100,7 +103,7 @@ export function InspectionsPage({ plantId }: { plantId: string }) {
                 <thead>
                   <tr>
                     <th>ID reportu</th><th>Datum</th><th>Uživatel</th><th>E-mail</th><th>Celkem</th><th>Stav</th>
-                    <th>Akce</th>
+                    <th>Zhodnocení</th><th>Akce</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -111,6 +114,7 @@ export function InspectionsPage({ plantId }: { plantId: string }) {
                       <td>{r.performerName}</td><td>{r.performerEmail ?? "—"}</td>
                       <td>{r.summary.documented}</td>
                       <td><span className="outcome-counts">{([['OK',r.summary.ok],['MINOR',r.summary.minor],['MAJOR',r.summary.major],['INFO',r.summary.info]] as const).map(([outcome,count]) => <span className={`outcome-count outcome-${outcome}`} key={outcome} aria-label={`${outcomeLabels[outcome]}: ${count}`}><span className="status-square" aria-hidden="true" />{count}</span>)}</span></td>
+                      <td>{r.reviewState==="ARCHIVED"?"Archivovaný":r.reviewState==="REVIEWED"?"Zhodnocený":"Čeká na zhodnocení"}</td>
                       <td>
                         <button
                           className="text-button"
@@ -119,6 +123,7 @@ export function InspectionsPage({ plantId }: { plantId: string }) {
                         >
                           <img className="ui-icon" src="/icons/informace_blue.svg" alt="" />
                         </button>
+                        {canReview&&<button className="text-button" aria-label="Zhodnotit report" title="Zhodnotit report" disabled={r.reviewState==="ARCHIVED"} onClick={()=>setReviewId(r.id)}><img className="ui-icon" src="/icons/vyplneno_green.svg" alt=""/></button>}
                       </td>
                     </tr>
                   ))}
@@ -135,8 +140,9 @@ export function InspectionsPage({ plantId }: { plantId: string }) {
         )}
         {!plantId && <p className="empty">Vyberte BPS.</p>}
       </PagePanel>
+      {reviewId&&<ReportReviewModal id={reviewId} close={()=>setReviewId(undefined)} saved={changed}/>}
       {detail && (
-        <InspectionDetail id={detail} close={() => setDetail(undefined)} />
+        <InspectionDetail id={detail} close={() => {setDetail(undefined);changed();}} />
       )}
     </>
   );

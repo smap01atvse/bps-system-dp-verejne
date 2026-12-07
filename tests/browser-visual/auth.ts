@@ -1,3 +1,4 @@
+import { serviceApi } from "./service-api";
 import referenceUrl from "./fixtures/reference-device.jpg?url";
 import { galleryApi } from "./gallery-api";
 // Imported ONLY by this separate visual-test Vite configuration. Never a production auth switch.
@@ -74,6 +75,7 @@ const data = {
   ],
 };
 export async function api(path: string, init: RequestInit = {}) {
+  const service=await serviceApi(path,init);if(service.handled)return service.data;
   if (new URLSearchParams(location.search).get("gallery") === "1")
     return galleryApi(path, init);
   if (new URLSearchParams(location.search).has("late")) {

@@ -110,7 +110,7 @@ export function DailyPlanPage({
   }
   const groups =
     data?.groups.filter(
-      (g) => g.state !== "SUBMITTED" && !submittedIds.includes(g.executionId ?? "") &&
+      (g) => (!ownOnly || g.summary.total > 0) && g.state !== "SUBMITTED" && !submittedIds.includes(g.executionId ?? "") &&
         (!ownOnly || g.performerId === actorId || g.canStart),
     ) ?? [];
   const totals = data
@@ -148,12 +148,12 @@ export function DailyPlanPage({
       <div className={hasQr ? "technical-plan-layout" : undefined}>
         {noWork ? (
           <section className="plan-finished" role="status" aria-label="Dnešní kontroly">
-            <strong>{hasSubmittedWork ? "100 %" : "Žádné kontroly"}</strong>
+            <strong>100 %</strong>
             <p>{hasSubmittedWork
               ? "Dnes jsi udělal všechny kontroly, co byly potřeba."
               : "Dnes nemáš přiřazené žádné kontroly."}<br />
               {hasSubmittedWork
-                ? "Všechny výsledky jsou odeslané. Díky za práci."
+                ? "Všechno je hotové a v pořádku. Díky za práci."
                 : "Pro dnešek tu není nic k vyplnění."}
             </p>
           </section>
@@ -208,7 +208,7 @@ export function DailyPlanPage({
                   <strong>100 %</strong>
                   <h2>Všechny povinné kontroly jsou vyplněné.</h2>
                   <p>
-                    {groups.some((g) => g.state !== "SUBMITTED")
+                    {groups.some((g) => (!ownOnly || g.summary.total > 0) && g.state !== "SUBMITTED")
                       ? "Vyberte níže okruhy a odešlete inspekci."
                       : "Výsledky byly odeslány. Děkujeme za práci."}
                   </p>

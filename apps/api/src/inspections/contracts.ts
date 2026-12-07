@@ -31,6 +31,7 @@ const report = z.object({
   plantName: z.string(),
   performerId: id,
   performerName: z.string(),
+  reviewState: z.string().optional(),
   performerEmail: z.string().nullable(),
   businessDate: z.iso.date(),
   submittedAt: z.string(),

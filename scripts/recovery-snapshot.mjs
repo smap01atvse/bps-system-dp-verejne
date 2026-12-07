@@ -32,6 +32,9 @@ try {
     "TaskScheduleException",
     "DeviceReading",
     "InspectionResult",
+    "DeviceVerification", "FieldAttachment", "DeviceDocument", "SyncReceipt",
+    "ReportReview",
+    "ConfirmedFault", "ServiceInspection", "ServiceInspectionItem", "NotificationEvent", "NotificationDelivery", "NotificationAttempt",
   ];
   const data = await db.$transaction(
     async (tx) => {

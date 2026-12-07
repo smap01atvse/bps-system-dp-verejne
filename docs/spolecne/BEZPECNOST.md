@@ -12,4 +12,6 @@ Konfigurace a tajné hodnoty se ukládají mimo Git. Závislosti se instalují p
 
 QR je statický štítek, který lze zkopírovat. Server ověřuje oprávnění a zařízení v kontextu výkonu. Offline operace se znovu kontrolují po připojení; místní úložiště je oddělené identitou. Přílohy mají autorizované čtení a validaci obrazových dat.
 
+Graph používá pouze serverové přihlašovací údaje. Worker před odesláním znovu kontroluje příjemce a přístup. Operátor může zapisovat servis pouze u mírných závad vlastních okruhů.
+
 Nastavení přihlášení: [ENTRA_SETUP.md](ENTRA_SETUP.md). Výsledky zkoušek: [TESTOVANI.md](TESTOVANI.md).

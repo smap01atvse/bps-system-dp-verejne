@@ -3,6 +3,8 @@ import { Database } from "./database";
 export async function verifyRuntimeIdentity(db: Pick<Database, "$queryRaw">) {
   const rows = await db.$queryRaw<
     {
+      serviceColumn:number|null;
+      serviceInspectionColumn:number|null;
       runtimeRole: number;
       ownerRole: number;
       controlDb: number;
@@ -15,10 +17,12 @@ export async function verifyRuntimeIdentity(db: Pick<Database, "$queryRaw">) {
       syncColumn: number | null;
       scheduleExceptionColumn: number | null;
     }[]
-  >`SELECT COL_LENGTH('dbo.DailyGroupExecution','qrRequired') fieldworkColumn,COL_LENGTH('dbo.SyncReceipt','requestHash') syncColumn,IS_ROLEMEMBER('bps_runtime') runtimeRole,IS_ROLEMEMBER('db_owner') ownerRole,HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','CONTROL') controlDb,HAS_PERMS_BY_NAME('dbo','SCHEMA','ALTER') alterSchema,HAS_PERMS_BY_NAME('dbo._prisma_migrations','OBJECT','UPDATE') migrationWrite,COL_LENGTH('dbo.InspectionResult','retainedReadingId') retainedColumn,COL_LENGTH('dbo.Device','qrCode') qrCodeColumn,COL_LENGTH('dbo.Inspection','performerEmail') performerEmailColumn,COL_LENGTH('dbo.TaskScheduleException','taskId') scheduleExceptionColumn`;
+  >`SELECT COL_LENGTH('dbo.ServiceInspectionItem','faultId') serviceInspectionColumn,COL_LENGTH('dbo.ConfirmedFault','state') serviceColumn,COL_LENGTH('dbo.DailyGroupExecution','qrRequired') fieldworkColumn,COL_LENGTH('dbo.SyncReceipt','requestHash') syncColumn,IS_ROLEMEMBER('bps_runtime') runtimeRole,IS_ROLEMEMBER('db_owner') ownerRole,HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','CONTROL') controlDb,HAS_PERMS_BY_NAME('dbo','SCHEMA','ALTER') alterSchema,HAS_PERMS_BY_NAME('dbo._prisma_migrations','OBJECT','UPDATE') migrationWrite,COL_LENGTH('dbo.InspectionResult','retainedReadingId') retainedColumn,COL_LENGTH('dbo.Device','qrCode') qrCodeColumn,COL_LENGTH('dbo.Inspection','performerEmail') performerEmailColumn,COL_LENGTH('dbo.TaskScheduleException','taskId') scheduleExceptionColumn`;
   const r = rows[0];
   if (
     !r ||
+    r.serviceColumn !== 24 ||
+    r.serviceInspectionColumn !== 16 ||
     r.runtimeRole !== 1 ||
     r.ownerRole !== 0 ||
     r.controlDb !== 0 ||

@@ -7,3 +7,5 @@ import "@fontsource/montserrat/latin-700.css";
 import "@fontsource/montserrat/latin-ext-700.css";
 import "./style.css";
 import "./design.css";
+
+import "./features/service/service.css";

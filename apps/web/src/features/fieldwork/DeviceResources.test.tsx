@@ -1,0 +1,35 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { DeviceResources } from "./DeviceResources";
+import { ControlPhotos } from "./ControlPhotos";
+import { addDeviceFile, getDeviceResources, getFieldFile } from "../../shared/api/api-client";
+vi.mock("../../shared/api/api-client", () => ({ addDeviceFile: vi.fn(), getDeviceResources: vi.fn(), getFieldFile: vi.fn(), addDeviceDocument: vi.fn() }));
+vi.mock("./image-data", () => ({ imageData: async () => "aW1hZ2U=" }));
+afterEach(() => { cleanup(); vi.resetAllMocks(); });
+it("adds a device reference without an occurrence and displays it in an already available control", async () => {
+  let uploaded = false;
+  const file = { id: "ref", title: "Referenční pohled", kind: "REFERENCE", mime: "image/jpeg", createdAt: "2026-11-29T10:00:00Z" };
+  vi.mocked(getDeviceResources).mockImplementation(async () => ({ files: uploaded ? [file] : [], documents: [] }));
+  vi.mocked(getFieldFile).mockResolvedValue({ ...file, base64: "aW1hZ2U=" });
+  vi.mocked(addDeviceFile).mockImplementation(async () => { uploaded = true; return file; });
+  const view = render(<DeviceResources deviceId="device" canManage />);
+  await waitFor(() => expect(getDeviceResources).toHaveBeenCalled());
+  fireEvent.change(screen.getByLabelText("Popis fotografie nebo dokumentu"), { target: { value: file.title } });
+  fireEvent.change(screen.getByLabelText("Vybrat referenční fotografii"), { target: { files: [new File(["image"], "reference.jpg", { type: "image/jpeg" })] } });
+  fireEvent.click(screen.getByRole("button", { name: "Uložit fotografii" }));
+  await waitFor(() => expect(addDeviceFile).toHaveBeenCalledOnce());
+  const body = vi.mocked(addDeviceFile).mock.calls[0]![1];
+  expect(body).not.toHaveProperty("occurrenceId");
+  expect(body.title).toBe(file.title);
+  await screen.findByAltText(file.title);
+  view.unmount();
+  render(<ControlPhotos deviceId="device" occurrenceId="available-today" />);
+  await screen.findByAltText(file.title);
+  expect(screen.getByRole("button", { name: /Zvětšit referenční fotografii/ })).toBeTruthy();
+});
+it("does not offer reference upload to a reader", async () => {
+  vi.mocked(getDeviceResources).mockResolvedValue({ files: [], documents: [] });
+  render(<DeviceResources deviceId="device" />);
+  await waitFor(() => expect(getDeviceResources).toHaveBeenCalled());
+  expect(screen.queryByRole("button", { name: "Uložit fotografii" })).toBeNull();
+});

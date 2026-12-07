@@ -1,6 +1,6 @@
-# Společné příručky pro I1
+# Společné příručky pro I3
 
-Tyto návody platí pro stav na konci iterace I1.
+Tyto návody platí pro stav na konci iterace I3.
 
 | Dokument | Obsah |
 |---|---|
@@ -13,5 +13,6 @@ Tyto návody platí pro stav na konci iterace I1.
 | [BEZPECNOST.md](BEZPECNOST.md) | Identita a přístup |
 | [ENTRA_SETUP.md](ENTRA_SETUP.md) | Nastavení přihlášení |
 | [OBNOVA.md](OBNOVA.md) | Provozní postup obnovy |
+| [GRAPH_MAIL_I3.md](GRAPH_MAIL_I3.md) | E-mailová oznámení přes Graph |
 
 [Zpět na úvod](../README.md)

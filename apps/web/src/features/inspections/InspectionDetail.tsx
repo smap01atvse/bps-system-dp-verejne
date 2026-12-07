@@ -1,156 +1,21 @@
-import { DeviceResources } from "../fieldwork/DeviceResources";
-import { useEffect, useState } from "react";
-import { getInspection } from "../../shared/api/api-client";
-import { Modal, ErrorMessage } from "../../shared/components/ui";
-import { OutcomeBadge } from "../../shared/components/OutcomeBadge";
-export function InspectionDetail({
-  id,
-  close,
-}: {
-  id: string;
-  close: () => void;
-}) {
-  const [data, setData] = useState<Awaited<ReturnType<typeof getInspection>>>(),
-    [error, setError] = useState("");
-  useEffect(() => {
-    let alive = true;
-    void getInspection(id)
-      .then((d) => {
-        if (alive) setData(d);
-      })
-      .catch((e) => {
-        if (alive)
-          setError(e instanceof Error ? e.message : "Načtení se nezdařilo.");
-      });
-    return () => {
-      alive = false;
-    };
-  }, [id]);
-  return (
-    <Modal title="Detail odeslané inspekce" wide close={close}>
-      <ErrorMessage message={error} />
-      {data ? (
-        <>
-          <div className="report-banner">
-            <div>
-              <h3>Inspekce byla odeslána</h3>
-              <p>
-                {data.plantName} · {data.performerName}
-              </p>
-              <p>
-                Provozní den {data.businessDate} · Odesláno{" "}
-                {new Date(data.submittedAt).toLocaleString("cs-CZ", {
-                  timeZone: data.timeZone,
-                })}{" "}
-                ({data.timeZone})
-              </p>
-              {data.late && (
-                <strong>Pozdní odeslání dříve dokončených okruhů</strong>
-              )}
-            </div>
-            <div>
-              <strong>{data.summary.documented}</strong>
-              <p>Dokumentováno</p>
-              <p>
-                Fyzicky provedeno {data.summary.physicallyPerformed} · INFO{" "}
-                {data.summary.info}
-              </p>
-            </div>
-          </div>
-          <p className="hint">
-            Zobrazeny jsou pouze okruhy, ke kterým máte aktuální oprávnění.
-            Původní výsledky a názvy jsou neměnné.
-          </p>
-          {data.groups.map((g) => (
-            <section className="report-group" key={g.id}>
-              <h3>{g.groupName}</h3>
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Kontrola a pokyny</th>
-                      <th>Stav</th>
-                      <th>Původní hodnota</th>
-                      <th>Komentář</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {g.items.map((item) => (
-                      <tr key={item.occurrenceId}>
-                        <td>
-                          <strong>{item.definition.name}</strong>
-                          <p>
-                            {item.deviceName} · verze {item.definition.revision}{" "}
-                            · {item.required ? "Povinná" : "Nepovinná"}
-                          </p>
-                          <p className="instructions">
-                            {item.definition.instructions}
-                          </p>
-                        </td>
-                        <td>
-                          <OutcomeBadge outcome={item.result?.outcome} />
-                        </td>
-                        <td>
-                          {item.result?.reading?.valueHours ??
-                            item.result?.numericValue ??
-                            "—"}{" "}
-                          {item.result?.outcome !== "INFO"
-                            ? item.definition.unit
-                            : ""}
-                        </td>
-                        <td className="instructions">
-                          {item.result?.comment ?? "—"}
-                          {g.qrRequired&&item.occurrenceId&&<DeviceResources deviceId={item.deviceId} occurrenceId={item.occurrenceId}/>}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          ))}
-          {data.readingCorrections.length > 0 && (
-            <section className="reading-history">
-              <h3>Odečty a jejich pozdější opravy</h3>
-              <p>Oprava nepřepisuje hodnotu uvedenou v původním výsledku.</p>
-              {data.readingCorrections.map((r) => (
-                <article key={r.readingId}>
-                  <p>
-                    Původní vazba: {r.original.valueHours} h ·{" "}
-                    {new Date(r.original.recordedAt).toLocaleString("cs-CZ", {
-                      timeZone: data.timeZone,
-                    })}
-                  </p>
-                  {r.corrections.length ? (
-                    <>
-                      <p>
-                        <strong>
-                          Aktuálně účinný odečet: {r.effective.valueHours} h
-                        </strong>
-                      </p>
-                      <ol>
-                        {r.corrections.map((c) => (
-                          <li key={c.id}>
-                            {c.valueHours} h ·{" "}
-                            {new Date(c.recordedAt).toLocaleString("cs-CZ", {
-                              timeZone: data.timeZone,
-                            })}{" "}
-                            · {c.reason}
-                          </li>
-                        ))}
-                      </ol>
-                    </>
-                  ) : (
-                    <p>Bez následných oprav.</p>
-                  )}
-                </article>
-              ))}
-            </section>
-          )}
-        </>
-      ) : (
-        !error && <p role="status">Načítám inspekci…</p>
-      )}
-    </Modal>
-  );
+import {useEffect,useRef,useState} from 'react';
+import {getInspection,getReportReviews,reviewReport} from '../../shared/api/api-client';
+import {Modal,ErrorMessage} from '../../shared/components/ui';
+import {OutcomeBadge} from '../../shared/components/OutcomeBadge';
+import {ReportReviewBanner} from '../service/ReportReviewPanel';
+import {ReportPhotos} from '../service/ReportPhotos';
+type Archive=Parameters<typeof reviewReport>[1];
+export function InspectionDetail({id,close}:{id:string;close:()=>void}){
+ const [data,setData]=useState<Awaited<ReturnType<typeof getInspection>>>(),[reviews,setReviews]=useState<Awaited<ReturnType<typeof getReportReviews>>>(),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const pending=useRef<Archive|undefined>(undefined);
+ useEffect(()=>{let live=true;void Promise.all([getInspection(id),getReportReviews(id)]).then(([r,v])=>{if(live){setData(r);setReviews(v);}}).catch(e=>live&&setError(e instanceof Error?e.message:'Načtení se nezdařilo.'));return()=>{live=false;};},[id]);
+ async function archive(){const last=reviews?.items[0];if(!last)return;setBusy(true);setError('');try{pending.current??={id:crypto.randomUUID(),expectedRevision:last.revision,state:'ARCHIVED',comment:'Archivace reportu',assessments:last.assessments};await reviewReport(id,pending.current);pending.current=undefined;setReviews(await getReportReviews(id));}catch(e){setError(e instanceof Error?e.message:'Archivace se nezdařila.');}finally{setBusy(false);}}
+ return <Modal title={`Detail reportu #${id.slice(0,8)}`} wide close={close} closeDisabled={busy} className="report-detail-dialog"><ErrorMessage message={error}/>{data?<>
+ <ReportReviewBanner report={data} reviews={reviews}/>
+ <div className="report-table-scroll"><table className="report-detail-table"><thead><tr><th>Název kontroly</th><th>Stav</th><th>Hodnota</th><th>Dokončeno</th><th>Fotky</th></tr></thead><tbody>{data.groups.flatMap(g=>g.items).map(item=><tr key={item.occurrenceId??item.taskId}><td><strong>{item.deviceName} – {item.definition.name}</strong><p className="instructions">{item.definition.instructions}</p>{item.result?.comment&&<p className="instructions">{item.result.comment}</p>}</td><td title={`Původní výsledek: ${item.result?.outcome??"—"}`}><OutcomeBadge outcome={reviews?.items[0]?.assessments.find(a=>a.occurrenceId===item.occurrenceId)?.outcome??item.result?.outcome}/></td><td>{item.result?.reading?.valueHours??item.result?.numericValue??'—'} {item.result?.outcome!=='INFO'?item.definition.unit:''}</td><td>{item.result?.observedAt?new Date(item.result.observedAt).toLocaleString('cs-CZ',{timeZone:data.timeZone}):'—'}</td><td>{item.occurrenceId&&<ReportPhotos deviceId={item.deviceId} occurrenceId={item.occurrenceId}/>}</td></tr>)}</tbody></table></div>
+ <p className="hint">{data.performerName} · Provozní den {data.businessDate} · Odesláno {new Date(data.submittedAt).toLocaleString('cs-CZ',{timeZone:data.timeZone})}{data.late?' · Pozdní odeslání':''}</p>
+ {reviews?.items.length!==0&&<details><summary>Historie hodnocení</summary>{reviews?.items.map(r=><article className="service-card" key={r.id}><strong>{r.actorName} · {new Date(r.createdAt).toLocaleString('cs-CZ',{timeZone:data.timeZone})}</strong><p>{r.comment}</p>{r.assessments.map(a=><p key={a.occurrenceId}>{data.groups.flatMap(g=>g.items).find(i=>i.occurrenceId===a.occurrenceId)?.definition.name}: <OutcomeBadge outcome={a.outcome}/> · {a.comment}</p>)}</article>)}</details>}
+ {reviews?.canReview&&reviews.items[0]&&reviews.items[0].state!=='ARCHIVED'&&<div className="form-actions"><button className="secondary" disabled={busy} onClick={()=>void archive()}>{pending.current?'Zopakovat archivaci':'Archivovat report'}</button></div>}
+ {data.readingCorrections.length>0&&<details className="reading-history"><summary>Odečty a jejich pozdější opravy</summary>{data.readingCorrections.map(r=><article key={r.readingId}><p>Původní hodnota: {r.original.valueHours} h</p><p>Aktuálně účinný odečet: {r.effective.valueHours} h</p>{r.corrections.map(c=><p key={c.id}>{c.valueHours} h · {c.reason} · {new Date(c.recordedAt).toLocaleString('cs-CZ',{timeZone:data.timeZone})}</p>)}</article>)}</details>}
+ </>:!error&&<p role="status">Načítám report…</p>}</Modal>;
 }

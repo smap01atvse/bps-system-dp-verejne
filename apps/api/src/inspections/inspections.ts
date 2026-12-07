@@ -224,7 +224,8 @@ export class InspectionsService {
           },
         },
       });
-      return { page, total, items: rows.map((r) => this.summary(r)) };
+      const reviews=await tx.reportReview.findMany({where:{inspectionId:{in:rows.map(r=>r.id)}},orderBy:{revision:"desc"},select:{inspectionId:true,state:true}});
+      return { page, total, items: rows.map((r) => ({...this.summary(r),reviewState:reviews.find(x=>x.inspectionId===r.id)?.state??"PENDING"})) };
     });
   }
   detail(identity: Identity, rawId: string) {

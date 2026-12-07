@@ -1,10 +1,10 @@
 {
-  "iterace": "I2",
-  "rozsah_schematu": "001–012",
-  "obdobi": "15. 7.–28. 7. 2026",
-  "zdroj_pro_technickou_kontrolu": "zdroj I2 se schématem 001–012",
-  "sha256_schema": "fab7ff4ada3fac0b91d39089900ddf6e94d6108ed4f9de60c74b6d80043c10b1",
-  "sha256_openapi": "169da4445ea04ba9a418908d97124ef8581a22813134f0a9b3a15bab15e2fb40",
+  "iterace": "I3",
+  "rozsah_schematu": "001–013",
+  "obdobi": "29. 7.–14. 8. 2026",
+  "zdroj_pro_technickou_kontrolu": "zdroj I3 se schématem 001–013",
+  "sha256_schema": "e77cd520c3176b5feb3fc6926b9e7eb18da4523e29c3c7fa4e47543d9db45742",
+  "sha256_openapi": "bdb1db309ff58ddc38d3120623c8744a883743b5c12cfee5e05eccf418a94719",
   "modely": [
     "Role",
     "User",
@@ -27,6 +27,13 @@
     "DeviceVerification",
     "FieldAttachment",
     "DeviceDocument",
-    "SyncReceipt"
+    "SyncReceipt",
+    "ReportReview",
+    "NotificationDelivery",
+    "NotificationAttempt",
+    "ConfirmedFault",
+    "ServiceInspection",
+    "ServiceInspectionItem",
+    "NotificationEvent"
   ]
 }

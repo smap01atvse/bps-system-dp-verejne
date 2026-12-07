@@ -63,10 +63,11 @@ it("blocks a second click while completion is awaiting acknowledgement",async()=
 it("shows an empty day without claiming any inspections were performed",async()=>{
  vi.mocked(getDailyPlan).mockResolvedValue({...plan,groups:[]} as never);
  render(<DailyPlanPage plantId="p1" actorId="u1" ownOnly/>);
- await screen.findByText("Žádné kontroly");
- expect(screen.queryByText("100 %")).toBeNull();
+ await screen.findByText("100 %");
+ expect(screen.getByText("100 %")).toBeTruthy();
  expect(screen.queryByText("Povinné kontroly")).toBeNull();
  expect(screen.getByRole("button",{name:"Skenovat QR kód"})).toHaveProperty("disabled",true);
+ expect(screen.getByRole("button",{name:"Skenovat QR kód"}).querySelector("img")?.getAttribute("src")).toBe("/icons/qr_skenovat_grey-DIlUEVxX.svg");
  expect(screen.getByRole("button",{name:"Odeslat dříve dokončené okruhy"})).toBeTruthy();
 });
 it("keeps the normal submission controls for filled but not yet submitted work",async()=>{
