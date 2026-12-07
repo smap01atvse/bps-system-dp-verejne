@@ -14,11 +14,19 @@ import { ErrorMessage, Modal } from "../../shared/components/ui";
 type Data = Awaited<ReturnType<typeof listTasks>>;
 type Task = Data["items"][number];
 function frequency(task: Task) {
-  const version = task.currentVersion;
-  if (!version) return "—";
+  const version = task.currentVersion ?? task.latestVersion;
   if (version.scheduleKind === "ONCE") return "Jednorázově";
-  const units: Record<string, string> = { DAY: "den", WEEK: "týden", MONTH: "měsíc", YEAR: "rok" };
-  return `${version.intervalCount} × ${units[version.intervalUnit ?? ""] ?? "—"}`;
+  const count = version.intervalCount;
+  const units: Record<string, [string, string, string]> = {
+    DAY: ["Každý den", "dny", "dní"],
+    WEEK: ["Každý týden", "týdny", "týdnů"],
+    MONTH: ["Každý měsíc", "měsíce", "měsíců"],
+    YEAR: ["Každý rok", "roky", "let"],
+  };
+  const unit = units[version.intervalUnit ?? ""];
+  if (!unit || !count) return "—";
+  if (count === 1) return unit[0];
+  return count <= 4 ? `Každé ${count} ${unit[1]}` : `Každých ${count} ${unit[2]}`;
 }
 export function TasksPage({
   plantId,
@@ -134,13 +142,13 @@ export function TasksPage({
               {data?.items.map((t) => (
                 <tr key={t.id}>
                   <td><span className="name-with-icon">
-                    <span className="required-marker">{t.currentVersion?.required && <img className="ui-icon" src="/icons/povinny_orange.svg" alt="Povinná kontrola" />}</span>
+                    <span className="required-marker">{(t.currentVersion ?? t.latestVersion).required && <img className="ui-icon" src="/icons/povinny_orange.svg" alt="Povinná kontrola" />}</span>
                     <span>{t.currentVersion?.name ?? t.latestVersion.name}</span>
                   </span></td>
                   <td><img className="ui-icon" src={`/icons/${t.currentVersion?.enabled ? "aktivni" : "neaktivni"}.svg`} alt={t.currentVersion?.enabled ? "Aktivní" : "Neaktivní"} /></td>
                   <td>{t.lastResult ? <span className={`outcome-${t.lastResult.outcome}`} title={outcomeLabels[t.lastResult.outcome]}><span className="status-square" role="img" aria-label={outcomeLabels[t.lastResult.outcome]} /></span> : "—"}</td>
                   <td>{t.lastResult ? new Date(t.lastResult.observedAt).toLocaleDateString("cs-CZ", {timeZone: data.timeZone}) : "—"}</td>
-                  <td>{frequency(t)}</td>
+                  <td title={!t.currentVersion ? `Nastavení účinné od ${new Date(`${t.latestVersion.effectiveFromDate}T00:00:00Z`).toLocaleDateString("cs-CZ", {timeZone: "UTC"})}` : undefined}>{frequency(t)}</td>
                   <td className="task-actions">
                     <button
                       className="text-button"

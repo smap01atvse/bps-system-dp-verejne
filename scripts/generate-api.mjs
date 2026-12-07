@@ -4,7 +4,7 @@ import { z } from "zod";
 import { apiContracts } from "../apps/api/dist/src/contracts.js";
 const doc = {
   openapi: "3.1.0",
-  info: { title: "BPS I1 API", version: "0.3.0" },
+  info: { title: "BPS API", version: "0.4.0" },
   servers: [{ url: "/api" }],
   security: [{ bearerAuth: [] }],
   components: {

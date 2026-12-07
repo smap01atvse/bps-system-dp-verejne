@@ -1,3 +1,5 @@
+import { QrIcon } from "../fieldwork/QrIcon";
+import type { ScanTarget } from "../fieldwork/DeviceScanDialog";
 import { getDailyPlan } from "../../shared/api/api-client";
 import { OutcomeBadge } from "../../shared/components/OutcomeBadge";
 type Group = Awaited<ReturnType<typeof getDailyPlan>>["groups"][number];
@@ -12,8 +14,14 @@ export function PlanGroups({
   starting,
   open,
   openTask,
+  scanDevice,
+  selectedDevice,
+  actorId,
 }: {
   groups: Group[];
+  actorId?: string;
+  selectedDevice?: ScanTarget;
+  scanDevice?: (group: Group, deviceId: string) => void;
   starting: boolean;
   open: (group: Group) => void;
   openTask: (group: Group, taskId: string) => void;
@@ -29,7 +37,11 @@ export function PlanGroups({
           }),
         );
         return (
-          <details className="plan-group" key={g.id} open={index === 0}>
+          <details
+            className="plan-group"
+            key={`${g.id}:${selectedDevice?.groupId === g.id ? selectedDevice.deviceId : ""}`}
+            open={selectedDevice?.groupId === g.id || index === 0}
+          >
             <summary>
               <span>
                 {g.name}
@@ -53,46 +65,77 @@ export function PlanGroups({
                     ? " · Odesláno"
                     : ""}
               </p>
-              {devices.map((device, j) => (
-                <details
-                  className="device-group"
-                  key={device.id}
-                  open={j === 0}
-                >
-                  <summary>
-                    <span>
-                      <img src="/icons/dokument_blue.svg" alt="" />
-                      {device.name}
-                    </span>
-                    <span className="group-count">
-                      {device.items.filter((i) => i.result?.outcome).length}/
-                      {device.items.length}
-                      <i className="chevron" />
-                    </span>
-                  </summary>
-                  <div className="device-tasks">
-                    {device.items.map((item) => (
-                      <button
-                        className="task-row"
-                        key={item.taskId}
-                        disabled={starting || (!g.canStart && !g.executionId)}
-                        onClick={() => openTask(g, item.taskId)}
-                      >
-                        <span>{item.definition.name}</span>
-                        <span className="task-row-status">
-                          {item.required && (
-                            <img
-                              src="/icons/povinny_orange.svg"
-                              alt="Povinná kontrola"
-                            />
-                          )}
-                          <OutcomeBadge outcome={item.result?.outcome} />
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </details>
-              ))}
+              {devices.map((device, j) => {
+                const locked =
+                  g.qrRequired === true &&
+                  (g.canStart ||
+                    (g.state === "DRAFT" && g.performerId === actorId)) &&
+                  !(g.verifiedDeviceIds ?? []).includes(device.id);
+                return (
+                  <details
+                    className={`device-group ${locked ? "device-locked" : ""}`}
+                    key={device.id}
+                    open={
+                      !locked &&
+                      (selectedDevice?.deviceId === device.id || j === 0)
+                    }
+                  >
+                    <summary
+                      id={`plan-device-${g.id}-${device.id}`}
+                      onClick={(event) => {
+                        if (locked) {
+                          event.preventDefault();
+                          scanDevice?.(g, device.id);
+                        }
+                      }}
+                    >
+                      <span>
+                        <img src="/icons/dokument_blue.svg" alt="" />
+                        {device.name}
+                      </span>
+                      <span className="group-count">
+                        {device.items.filter((i) => i.result?.outcome).length}/
+                        {device.items.length}
+                        {locked ? (
+                          <span className="device-qr-mark">
+                            <QrIcon />
+                            <span className="sr-only">
+                              Ověřit zařízení pomocí QR
+                            </span>
+                          </span>
+                        ) : (
+                          <i className="chevron" />
+                        )}
+                      </span>
+                    </summary>
+                    {!locked && (
+                      <div className="device-tasks">
+                        {device.items.map((item) => (
+                          <button
+                            className="task-row"
+                            key={item.taskId}
+                            disabled={
+                              starting || (!g.canStart && !g.executionId)
+                            }
+                            onClick={() => openTask(g, item.taskId)}
+                          >
+                            <span>{item.definition.name}</span>
+                            <span className="task-row-status">
+                              {item.required && (
+                                <img
+                                  src="/icons/povinny_orange.svg"
+                                  alt="Povinná kontrola"
+                                />
+                              )}
+                              <OutcomeBadge outcome={item.result?.outcome} />
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </details>
+                );
+              })}
               {!g.items.length && (
                 <p className="empty">Na tento den nejsou naplánované úkoly.</p>
               )}
@@ -104,7 +147,7 @@ export function PlanGroups({
                     onClick={() => open(g)}
                   >
                     {g.executionId
-                      ? "Detail výkonu"
+                      ? "Přehled okruhu"
                       : starting
                         ? "Zahajuji…"
                         : "Zahájit okruh"}

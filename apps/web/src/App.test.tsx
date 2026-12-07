@@ -13,7 +13,7 @@ import { App } from "./app/App";
 import { Dashboard } from "./app/Dashboard";
 import { api, initializeAuth } from "./shared/api/auth";
 vi.mock("./shared/api/auth", () => ({
-  api: vi.fn(),
+  api: vi.fn(), accountKey:()=>"",
   initializeAuth: vi.fn(),
   authConfigured: false,
   login: vi.fn(),
@@ -83,7 +83,7 @@ it("does not offer a fake login or business data without Entra configuration", a
 });
 it("saves user edits with expected version and reloads after success", async () => {
   render(
-    <Dashboard me={{ id: "admin", roleCode: "ADMIN", plants: [plant] }} />,
+    <Dashboard me={{ id: "admin", displayName: "Testovací uživatel", roleCode: "ADMIN", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Správa uživatelů" }));
   fireEvent.click(await screen.findByRole("button", { name: "Upravit" }));
@@ -106,7 +106,7 @@ it("saves user edits with expected version and reloads after success", async () 
 });
 it("keeps form and unsaved values on conflict", async () => {
   render(
-    <Dashboard me={{ id: "admin", roleCode: "ADMIN", plants: [plant] }} />,
+    <Dashboard me={{ id: "admin", displayName: "Testovací uživatel", roleCode: "ADMIN", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Správa uživatelů" }));
   fireEvent.click(await screen.findByRole("button", { name: "Upravit" }));
@@ -126,7 +126,7 @@ it("keeps form and unsaved values on conflict", async () => {
 it("operator sees no user management or create controls", async () => {
   render(
     <Dashboard
-      me={{ id: "operator", roleCode: "OPERATOR", plants: [plant] }}
+      me={{ id: "operator", displayName: "Testovací uživatel", roleCode: "OPERATOR", plants: [plant] }}
     />,
   );
   await screen.findByRole("heading", { name: "Denní plán kontrol" });
@@ -135,7 +135,7 @@ it("operator sees no user management or create controls", async () => {
 });
 it("preserves plant and location forms across feature navigation", async () => {
   render(
-    <Dashboard me={{ id: "admin", roleCode: "ADMIN", plants: [plant] }} />,
+    <Dashboard me={{ id: "admin", displayName: "Testovací uživatel", roleCode: "ADMIN", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Správa uživatelů" }));
   fireEvent.click(screen.getByRole("button", { name: "Bioplynové stanice" }));
@@ -173,7 +173,7 @@ it("preserves plant and location forms across feature navigation", async () => {
 });
 it("membership form changes only the selected plant with version", async () => {
   render(
-    <Dashboard me={{ id: "admin", roleCode: "ADMIN", plants: [plant] }} />,
+    <Dashboard me={{ id: "admin", displayName: "Testovací uživatel", roleCode: "ADMIN", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Správa uživatelů" }));
   fireEvent.click(await screen.findByRole("button", { name: "Přístup k BPS" }));
@@ -188,12 +188,12 @@ it("membership form changes only the selected plant with version", async () => {
 });
 it("supervisor creates a device without a client supplied QR identity", async () => {
   render(
-    <Dashboard me={{ id: "sup", roleCode: "SUPERVISOR", plants: [plant] }} />,
+    <Dashboard me={{ id: "sup", displayName: "Testovací uživatel", roleCode: "SUPERVISOR", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Zařízení" }));
   fireEvent.click(await screen.findByRole("button", { name: "Nové zařízení" }));
-  fireEvent.change(screen.getByLabelText("Kód"), { target: { value: "WAP" } });
-  fireEvent.change(screen.getByLabelText("Název"), {
+  fireEvent.change(screen.getByLabelText("Kód *"), { target: { value: "WAP" } });
+  fireEvent.change(screen.getByLabelText("Název zařízení *"), {
     target: { value: "WAP Kärcher" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Uložit" }));
@@ -235,7 +235,7 @@ it("technician edits schedule but cannot create catalog definitions; conflict pr
             : [],
   );
   render(
-    <Dashboard me={{ id: "tech", roleCode: "TECHNICIAN", plants: [plant] }} />,
+    <Dashboard me={{ id: "tech", displayName: "Testovací uživatel", roleCode: "TECHNICIAN", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Okruhy úkolů" }));
   fireEvent.click(
@@ -301,7 +301,7 @@ it("previews calendar dates and publishes a new immutable task definition", asyn
               : [],
   );
   render(
-    <Dashboard me={{ id: "sup", roleCode: "SUPERVISOR", plants: [plant] }} />,
+    <Dashboard me={{ id: "sup", displayName: "Testovací uživatel", roleCode: "SUPERVISOR", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Seznam kontrol" }));
   await waitFor(() =>
@@ -363,7 +363,7 @@ it("manager reads task definitions without publication controls", async () => {
         : [],
   );
   render(
-    <Dashboard me={{ id: "manager", roleCode: "MANAGER", plants: [plant] }} />,
+    <Dashboard me={{ id: "manager", displayName: "Testovací uživatel", roleCode: "MANAGER", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Seznam kontrol" }));
   await screen.findByText("Žádné definice úkolů.");
@@ -436,7 +436,7 @@ it("technical group and device open the selected task form and start only the as
             : [],
   );
   render(
-    <Dashboard me={{ id: "u1", roleCode: "OPERATOR", plants: [plant] }} />,
+    <Dashboard me={{ id: "u1", displayName: "Testovací uživatel", roleCode: "OPERATOR", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Technický pohled" }));
   fireEvent.click(await screen.findByRole("button", { name: /Kontrola WAP/ }));
@@ -536,7 +536,7 @@ it("task list separates currently effective and future published definitions", a
         : [],
   );
   render(
-    <Dashboard me={{ id: "sup", roleCode: "SUPERVISOR", plants: [plant] }} />,
+    <Dashboard me={{ id: "sup", displayName: "Testovací uživatel", roleCode: "SUPERVISOR", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Seznam kontrol" }));
   expect(
@@ -556,9 +556,9 @@ it("reading form preserves the operation ID after an uncertain response and neve
         : original(path, init),
   );
   render(
-    <Dashboard me={{ id: "op", roleCode: "OPERATOR", plants: [plant] }} />,
+    <Dashboard me={{ id: "op", displayName: "Testovací uživatel", roleCode: "OPERATOR", plants: [plant] }} />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Odečty motohodin" }));
+  fireEvent.click(screen.getByRole("button", { name: "Historie motohodin" }));
   await waitFor(() =>
     expect(
       (screen.getByRole("button", { name: "Nový odečet" }) as HTMLButtonElement)
@@ -590,7 +590,7 @@ it("reading form preserves the operation ID after an uncertain response and neve
 
 it("main views preserve the operations tab and keep administration out of the technical view", async () => {
   render(
-    <Dashboard me={{ id: "admin", roleCode: "ADMIN", plants: [plant] }} />,
+    <Dashboard me={{ id: "admin", displayName: "Testovací uživatel", roleCode: "ADMIN", plants: [plant] }} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Správa uživatelů" }));
   await screen.findByRole("button", { name: "Přístup k BPS" });
@@ -621,7 +621,7 @@ it("operations omit the deferred plan screen; filters and tomorrow action use th
     if(path==="/tasks/t1/tomorrow") return {id:"s1",taskId:"t1",date:"2026-11-24",postponed:true};
     return original(path,init);
   });
-  render(<Dashboard me={{id:"admin",roleCode:"ADMIN",plants:[plant]}}/>);
+  render(<Dashboard me={{id:"admin",displayName:"Testovací uživatel",roleCode:"ADMIN",plants:[plant]}}/>);
   await screen.findByRole("cell",{name:/Kontrola čerpadla/});
   expect(screen.queryByRole("button",{name:"Přehled plánu"})).toBeNull();
   fireEvent.change(screen.getByRole("combobox",{name:"Filtr zařízení"}),{target:{value:"d1"}});

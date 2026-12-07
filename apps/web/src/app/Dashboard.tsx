@@ -1,3 +1,4 @@
+import { Outbox } from "../features/fieldwork/Outbox";
 import { useEffect, useState } from "react";
 import { listPlants } from "../shared/api/api-client";
 import { ErrorMessage } from "../shared/components/ui";
@@ -45,7 +46,7 @@ export function Dashboard({ me }: { me: Me }) {
   const reload = () => setRefresh((v) => v + 1);
   return (
     <>
-      <AppHeader view={view} setView={setView} roleCode={me.roleCode} onError={setError} />
+      <AppHeader view={view} setView={setView} roleCode={me.roleCode} displayName={me.displayName} onError={setError} />
       <main className="workspace">
         <div className="plant-bar">
           <label>
@@ -65,10 +66,12 @@ export function Dashboard({ me }: { me: Me }) {
             </select>
           </label>
         </div>
+        <Outbox />
         <ErrorMessage message={error} />
         {view === "technical" ? (
           <TechnicalView
             me={me}
+            timeZone={plants.find((p) => p.id === plantId)?.timeZone ?? "UTC"}
             plantId={plantId}
             tab={technicalTab}
             setTab={setTechnicalTab}

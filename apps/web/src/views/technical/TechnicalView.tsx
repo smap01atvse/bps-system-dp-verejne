@@ -5,11 +5,13 @@ import type { Me } from "../../shared/api/models";
 export type TechnicalTab = "daily-plan" | "inspections" | "readings";
 export function TechnicalView({
   me,
+  timeZone,
   plantId,
   tab,
   setTab,
 }: {
   me: Me;
+  timeZone: string;
   plantId: string;
   tab: TechnicalTab;
   setTab: (tab: TechnicalTab) => void;
@@ -29,7 +31,7 @@ export function TechnicalView({
             [
               ["daily-plan", "Denní plán"],
               ["inspections", "Historie kontrol"],
-              ["readings", "Odečty motohodin"],
+              ["readings", "Historie motohodin"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -58,6 +60,7 @@ export function TechnicalView({
         <ReadingsPage
           key={plantId}
           plantId={plantId}
+          timeZone={timeZone}
           canCorrect={["ADMIN", "SUPERVISOR"].includes(me.roleCode)}
         />
       )}

@@ -193,7 +193,7 @@ function fixture() {
           businessDate: new Date(q.data.businessDate),
           state: "DRAFT",
           version: 1,
-          startedAt: new Date(q.data.startedAt!),
+          qrRequired: false, startedAt: new Date(q.data.startedAt!),
           readyAt: null,
           inspectionId: null,
           groupName: "Original group",

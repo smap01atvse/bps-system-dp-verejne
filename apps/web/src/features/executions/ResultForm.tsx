@@ -1,4 +1,14 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { ControlPhotos, type PhotoControl } from "../fieldwork/ControlPhotos";
+import { accountKey } from "../../shared/api/auth";
+import { getLocal, putLocal, removeLocal } from "../fieldwork/local-store";
+import { saveDraft, hasPending, pendingDrafts } from "../fieldwork/outbox";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   getExecution,
   listDeviceReadings,
@@ -21,6 +31,7 @@ export function ResultForm({
   onBusyChange?: (busy: boolean) => void;
   history?: ReactNode;
 }) {
+  const photos = useRef<PhotoControl>(null);
   const [outcome, setOutcome] = useState(item.result?.outcome ?? "");
   const [comment, setComment] = useState(item.result?.comment ?? "");
   const [value, setValue] = useState(
@@ -33,6 +44,63 @@ export function ResultForm({
     item.result?.readingId ?? item.result?.retainedReading?.id ?? undefined,
   );
   const [operationId, setOperationId] = useState(() => crypto.randomUUID());
+  const [restored, setRestored] = useState(false),
+    [draftNotice, setDraftNotice] = useState("");
+  const localKey = `form:${execution.id}:${item.occurrenceId}:${execution.version}`;
+  useEffect(() => {
+    let alive = true;
+    const account = accountKey();
+    if (!account) {
+      setRestored(true);
+      return;
+    }
+    void getLocal<{
+      baseVersion: number;
+      outcome: string;
+      comment: string;
+      value: string;
+    }>(account, localKey)
+      .then((d) => {
+        if (!alive) return;
+        if (d && d.baseVersion === execution.version) {
+          setOutcome(d.outcome);
+          setComment(d.comment);
+          setValue(d.value);
+          setDraftNotice(
+            "Obnoven rozepsaný formulář z tohoto zařízení. Dosud není potvrzen serverem.",
+          );
+        } else if (d)
+          setDraftNotice(
+            "Serverová verze se změnila. Starší rozepsaný formulář nebyl použit; neodeslanou operaci najdete v místní frontě.",
+          );
+        setRestored(true);
+      })
+      .catch(() => {
+        if (alive) {
+          setRestored(true);
+          setDraftNotice(
+            "Místní úložiště není dostupné; formulář se při zavření neobnoví.",
+          );
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [localKey, execution.version]);
+  useEffect(() => {
+    if (!restored || !accountKey()) return;
+    const timer = window.setTimeout(() => {
+      void putLocal(accountKey(), localKey, {
+        baseVersion: execution.version,
+        outcome,
+        comment,
+        value,
+      }).catch(() =>
+        setDraftNotice("Rozepsaný formulář se nepodařilo uchovat místně."),
+      );
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [outcome, comment, value, restored, localKey, execution.version]);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   useEffect(() => {
@@ -54,23 +122,39 @@ export function ResultForm({
     setBusy(true);
     setError("");
     try {
-      const data = await saveExecutionResults(execution.id, {
-        expectedVersion: execution.version,
-        items: [
-          {
-            occurrenceId: item.occurrenceId!,
-            outcome: outcome as "OK" | "MINOR" | "MAJOR" | "INFO",
-            comment: comment.trim() || null,
-            numericValue:
-              measured && item.definition.valueKind === "NUMBER" ? value : null,
-            ...(measured && item.definition.valueKind === "HOURS"
-              ? readingId
-                ? { readingId }
-                : { reading: { operationId, valueHours: value } }
-              : {}),
-          },
-        ],
-      });
+      if (
+        (await pendingDrafts()).some(
+          (row) => row.value.executionId === execution.id,
+        )
+      )
+        throw new Error(
+          "Okruh má neodeslaný koncept. Nejprve jej synchronizujte nebo zahoďte v místní frontě.",
+        );
+      await photos.current?.upload();
+      const data = await saveDraft(
+        execution.id,
+        {
+          expectedVersion: execution.version,
+          items: [
+            {
+              occurrenceId: item.occurrenceId!,
+              outcome: outcome as "OK" | "MINOR" | "MAJOR" | "INFO",
+              comment: comment.trim() || null,
+              numericValue:
+                measured && item.definition.valueKind === "NUMBER"
+                  ? value
+                  : null,
+              ...(measured && item.definition.valueKind === "HOURS"
+                ? readingId
+                  ? { readingId }
+                  : { reading: { operationId, valueHours: value } }
+                : {}),
+            },
+          ],
+        },
+        item.definition.name,
+      );
+      if (accountKey()) await removeLocal(accountKey(), localKey);
       saved(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Uložení se nezdařilo.");
@@ -106,6 +190,10 @@ export function ResultForm({
     }
   }
   async function clear() {
+    if (await hasPending()) {
+      setError("Nejprve vyřešte místní frontu.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -130,29 +218,59 @@ export function ResultForm({
   }
   const [confirmClear, setConfirmClear] = useState(false);
   return (
-    <form onSubmit={(e) => void submit(e)} className="result-form">
+    <form
+      onSubmit={(e) => void submit(e)}
+      className={`result-form ${execution.qrRequired ? "media-form" : ""}`}
+      data-outcome={outcome}
+    >
+      {draftNotice && (
+        <p role="status" className="notice">
+          {draftNotice}
+        </p>
+      )}
       <ErrorMessage message={error} />
       <fieldset disabled={busy}>
         <legend className="sr-only">Výsledek kontroly</legend>
         <Field
           label={
-            outcome === "OK" ? "Poznámka (nepovinná)" : "Komentář (povinný)"
+            execution.qrRequired
+              ? "Hodnota / Popis:"
+              : outcome === "OK"
+                ? "Poznámka (nepovinná)"
+                : "Komentář (povinný)"
           }
         >
           <textarea
-            rows={3}
+            aria-label={
+              outcome === "OK" ? "Poznámka (nepovinná)" : "Komentář (povinný)"
+            }
+            placeholder={
+              execution.qrRequired && outcome !== "OK"
+                ? "Povinný popis (např. stroj demontován)"
+                : undefined
+            }
+            rows={execution.qrRequired ? 2 : 3}
             maxLength={4000}
             required={!!outcome && outcome !== "OK"}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
         </Field>
+        {execution.qrRequired && outcome && outcome !== "OK" && (
+          <p className="required-value-hint">
+            {outcome === "INFO"
+              ? "*Při stavu „INFORMACE“ je nutné vyplnit textovou hodnotu."
+              : "*Popište zjištěnou závadu."}
+          </p>
+        )}
         {!outcome && (
           <p className="hint outcome-hint">
             Výsledek zatím není zvolený. Vyberte stav odpovídající skutečnosti.
           </p>
         )}
-        <h3 className="outcome-heading">Výsledek kontroly</h3>
+        <h3 className="outcome-heading">
+          {execution.qrRequired ? "Typ závady" : "Výsledek kontroly"}
+        </h3>
         <div className="outcome-options">
           {Object.entries(outcomeLabels).map(([code, label]) => (
             <label key={code} className={`outcome-choice outcome-${code}`}>
@@ -169,10 +287,10 @@ export function ResultForm({
           ))}
         </div>
         {outcome === "INFO" && (
-          <p className="hint">
-            Informace splní povinnost dokumentace. Nezapočítá se jako fyzicky
-            provedená kontrola.
-          </p>
+          <details className="hint info-explanation">
+            <summary>Co znamená INFO?</summary>
+            <p>Informace splní povinnost dokumentace. Nezapočítá se jako fyzicky provedená kontrola.</p>
+          </details>
         )}
         {measured && (
           <Field
@@ -210,6 +328,14 @@ export function ResultForm({
           </>
         )}
 
+        {execution.qrRequired && item.occurrenceId && (
+          <ControlPhotos
+            controlRef={photos}
+            deviceId={item.deviceId}
+            occurrenceId={item.occurrenceId}
+            disabled={busy}
+          />
+        )}
         {history}
         <div className="form-actions">
           {item.result?.outcome && (
@@ -224,7 +350,7 @@ export function ResultForm({
           <button
             type="submit"
             aria-label="Uložit koncept výsledku"
-            disabled={!outcome}
+            disabled={!outcome || !restored}
           >
             {busy ? "Ukládám…" : "Uložit"}
           </button>

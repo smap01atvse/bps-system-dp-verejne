@@ -1,3 +1,4 @@
+import { autoVerifiedExecutions } from "./fieldwork-fixture";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
@@ -6,7 +7,6 @@ import { Identity } from "../src/auth";
 import { AdminService } from "../src/admin";
 import { CatalogService } from "../src/catalog";
 import { TasksService } from "../src/tasks/tasks";
-import { ExecutionsService } from "../src/executions/executions";
 import { ExecutionWorkflow } from "../src/executions/workflow";
 import { InspectionsService } from "../src/inspections/inspections";
 import { ReadingsService } from "../src/readings/readings";
@@ -19,7 +19,7 @@ export async function verifyWorkflowSql(db: Database, admin: Identity) {
   const management = new AdminService(db),
     catalog = new CatalogService(db),
     tasks = new TasksService(db, clock),
-    executions = new ExecutionsService(db, clock),
+    executions = autoVerifiedExecutions(db, clock),
     readings = new ReadingsService(db, clock),
     workflow = new ExecutionWorkflow(db, clock, readings, executions),
     inspections = new InspectionsService(db, clock, executions);

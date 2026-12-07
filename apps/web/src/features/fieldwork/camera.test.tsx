@@ -1,0 +1,102 @@
+import { StrictMode } from "react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QrScanner } from "./QrScanner";
+import { PhotoCamera } from "./PhotoCamera";
+import { ControlPhotos } from "./ControlPhotos";
+const mocks = vi.hoisted(() => ({ decode: vi.fn(), stop: vi.fn(), resources: vi.fn() }));
+vi.mock("@zxing/browser", () => ({ BrowserQRCodeReader: class { decodeFromStream = mocks.decode; } }));
+vi.mock("../../shared/api/api-client", () => ({ getDeviceResources: mocks.resources }));
+let getUserMedia: ReturnType<typeof vi.fn>;
+let stopTrack: ReturnType<typeof vi.fn>;
+let stream: MediaStream;
+beforeEach(() => {
+  stopTrack = vi.fn();
+  stream = { getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream;
+  getUserMedia = vi.fn().mockResolvedValue(stream);
+  vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { mediaDevices: { getUserMedia } }));
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  mocks.decode.mockResolvedValue({ stop: mocks.stop });
+  mocks.resources.mockResolvedValue({ files: [], documents: [] });
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); };
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+it("starts QR automatically with a preferred rear camera, decodes once and releases the stream", async () => {
+  const scan = vi.fn().mockResolvedValue(undefined);
+  const { container, unmount } = render(<QrScanner scanCode={scan} />);
+  await waitFor(() => expect(mocks.decode).toHaveBeenCalled());
+  expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: { ideal: "environment" } }, audio: false });
+  expect(container.querySelector('input[type="file"]')).toBeNull();
+  const decoded = mocks.decode.mock.calls[0]![2];
+  await act(async () => { decoded({ getText: () => "QR-1" }); decoded({ getText: () => "QR-1" }); });
+  expect(scan).toHaveBeenCalledTimes(1);
+  expect(scan).toHaveBeenCalledWith("QR-1");
+  expect(stopTrack).toHaveBeenCalled();
+  unmount();
+  expect(mocks.stop).toHaveBeenCalled();
+});
+it("releases a permission request resolving after closing (also under StrictMode)", async () => {
+  let resolve!: (stream: MediaStream) => void;
+  getUserMedia.mockImplementation(() => new Promise<MediaStream>((r) => { resolve = r; }));
+  const { unmount } = render(<QrScanner scanCode={vi.fn()} />);
+  unmount();
+  await act(async () => resolve(stream));
+  expect(stopTrack).toHaveBeenCalledTimes(1);
+  getUserMedia.mockResolvedValue(stream);
+  const mounted = render(<StrictMode><QrScanner scanCode={vi.fn()} /></StrictMode>);
+  await waitFor(() => expect(mocks.decode).toHaveBeenCalled());
+  mounted.unmount();
+  expect(stopTrack.mock.calls.length).toBeGreaterThanOrEqual(3);
+});
+it("shows denied permission and retries without requiring image upload", async () => {
+  getUserMedia.mockRejectedValueOnce(new DOMException("Denied", "NotAllowedError"));
+  render(<QrScanner scanCode={vi.fn()} />);
+  await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Povolte"));
+  fireEvent.click(screen.getByRole("button", { name: "Spustit kameru znovu" }));
+  await waitFor(() => expect(mocks.decode).toHaveBeenCalled());
+});
+it("switches camera and stops the previous track", async () => {
+  render(<PhotoCamera close={vi.fn()} captured={vi.fn()} />);
+  await waitFor(() => expect(HTMLMediaElement.prototype.play).toHaveBeenCalled());
+  fireEvent.click(screen.getByRole("button", { name: "Přepnout kameru" }));
+  await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2));
+  expect(getUserMedia.mock.calls[1]![0].video.facingMode.ideal).toBe("user");
+  expect(stopTrack).toHaveBeenCalled();
+});
+it("captures the live frame as a JPEG file and closes after capture", async () => {
+  const captured = vi.fn(), close = vi.fn(), draw = vi.fn();
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage: draw } as unknown as CanvasRenderingContext2D);
+  vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((callback) => callback(new Blob(["JPEG"], { type: "image/jpeg" })));
+  render(<PhotoCamera close={close} captured={captured} />);
+  const video = screen.getByLabelText("Náhled kamery");
+  Object.defineProperties(video, { videoWidth: { value: 1280 }, videoHeight: { value: 720 } });
+  await waitFor(() => expect((screen.getByRole("button", { name: "Vyfotit" }) as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(screen.getByRole("button", { name: "Vyfotit" }));
+  expect(draw).toHaveBeenCalledWith(video, 0, 0, 1280, 720);
+  expect(captured.mock.calls[0]![0]).toBeInstanceOf(File);
+  expect(captured.mock.calls[0]![0].type).toBe("image/jpeg");
+  expect(close).toHaveBeenCalledOnce();
+});
+it("Vyfotit opens the camera dialog; folder import remains a separate action", async () => {
+  render(<ControlPhotos deviceId="d" occurrenceId="o" />);
+  await waitFor(() => expect(screen.getByText("Bez referenční fotografie")).toBeTruthy());
+  fireEvent.click(screen.getByRole("button", { name: "Vyfotit" }));
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  await waitFor(() => expect(getUserMedia).toHaveBeenCalledOnce());
+  expect(document.querySelector('input[capture]')).toBeNull();
+  expect(screen.getByLabelText("Vložit fotografie ze složky")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Zavřít" }));
+  expect(stopTrack).toHaveBeenCalled();
+});
+
+it("allows restarting after manual verification cancels a pending permission request", async () => {
+  getUserMedia.mockImplementationOnce(() => new Promise(() => {}));
+  render(<QrScanner scanCode={vi.fn().mockRejectedValue(new Error("Cizí štítek"))} />);
+  fireEvent.change(screen.getByLabelText("Náhradní zadání kódu ze štítku"), { target: { value: "WRONG" } });
+  fireEvent.submit(screen.getByRole("button", { name: "Ověřit kód" }).closest("form")!);
+  await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Cizí"));
+  expect((screen.getByRole("button", { name: "Spustit kameru znovu" }) as HTMLButtonElement).disabled).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Spustit kameru znovu" }));
+  await waitFor(() => expect(mocks.decode).toHaveBeenCalled());
+});

@@ -6,14 +6,16 @@ import { Field } from "../../shared/components/ui";
 import { ReadingForm } from "./ReadingForm";
 type Page = Awaited<ReturnType<typeof listDeviceReadings>>;
 type Reading = Page["items"][number]["effective"];
-const time = (v: string) =>
-  new Date(v).toLocaleString("cs-CZ", { timeZone: "UTC" }) + " UTC";
+const time = (v: string, timeZone: string) =>
+  new Date(v).toLocaleString("cs-CZ", { timeZone });
 export function ReadingsPage({
   plantId,
   canCorrect,
+  timeZone,
 }: {
   plantId: string;
   canCorrect: boolean;
+  timeZone: string;
 }) {
   const [devices, setDevices] = useState<
     Awaited<ReturnType<typeof listDevices>>
@@ -90,6 +92,8 @@ export function ReadingsPage({
           </button>
         }
       >
+        <details className="hint"><summary>Kdy použít samostatný odečet?</summary><p>Motohodiny zadané v kontrole se uloží i do této evidence. Stejný odečet nezadávejte znovu. Nový odečet zde slouží pro měření mimo kontrolu.</p></details>
+        <p className="hint">Časy jsou uvedeny v časové zóně BPS: {timeZone}.</p>
         <Field label="Zařízení pro odečty">
           <select
             value={deviceId}
@@ -121,7 +125,7 @@ export function ReadingsPage({
             <tbody>
               {data?.items.map((item) => (
                 <tr key={item.original.id}>
-                  <td>{time(item.original.observedAt)}</td>
+                  <td>{time(item.original.observedAt, timeZone)}</td>
                   <td>{item.original.valueHours} h</td>
                   <td>
                     {item.effective.valueHours} h
@@ -135,7 +139,7 @@ export function ReadingsPage({
                         <summary>Opravy ({item.corrections.length})</summary>
                         {item.corrections.map((c) => (
                           <p key={c.id}>
-                            {c.valueHours} h · {time(c.recordedAt)} · {c.reason}
+                            {c.valueHours} h · {time(c.recordedAt, timeZone)} · {c.reason}
                           </p>
                         ))}
                       </details>

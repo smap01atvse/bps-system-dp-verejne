@@ -8,7 +8,7 @@ test("tablet landscape: conscious outcome, INFO, save, clear confirmation, compl
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/");
   await page.getByRole("button", { name: "Denní plán", exact: true }).click();
-  await page.getByRole("button", { name: "Detail výkonu" }).click();
+  await page.getByRole("button", { name: "Přehled okruhu" }).click();
   await page.getByRole("button", { name: "Vyplnit kontrolu" }).click();
   await expect(
     page.getByRole("radio", { name: "Bez závady" }),
@@ -31,9 +31,9 @@ test("tablet landscape: conscious outcome, INFO, save, clear confirmation, compl
   ).toBeEnabled();
   await page.getByRole("button", { name: "Zavřít", exact: true }).click();
   await expect(page.locator(".plan-complete")).toContainText("100 %");
-  await expect(page.locator(".plan-complete")).toContainText("Dokončete rozpracované okruhy");
+  await expect(page.locator(".plan-complete")).toContainText("Vyberte níže okruhy");
   await page.screenshot({ path: resolve(evidence, "tablet-complete-info.png"), fullPage: true });
-  await page.getByRole("button", { name: "Detail výkonu" }).click();
+  await page.getByRole("button", { name: "Přehled okruhu" }).click();
   await page.getByRole("button", { name: "Upravit výsledek" }).click();
   await page.getByRole("button", { name: "Vymazat uložený koncept" }).click();
   await page
@@ -78,7 +78,7 @@ test("tablet portrait: readable navigation, no horizontal page overflow, 44px to
   ).toBeTruthy();
   await mkdir(evidence, { recursive: true });
   await page.screenshot({ path: resolve(evidence, "tablet-portrait.png"), fullPage: true });
-  await page.getByRole("button", { name: "Detail výkonu" }).click();
+  await page.getByRole("button", { name: "Přehled okruhu" }).click();
   await page.getByRole("button", { name: "Vyplnit kontrolu" }).click();
   const bounds = await page
     .getByRole("button", { name: "Uložit koncept výsledku" })

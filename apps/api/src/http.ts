@@ -9,6 +9,7 @@ import {
 import helmet from "helmet";
 import { json, type Request, type Response, type NextFunction } from "express";
 import { randomUUID } from "node:crypto";
+import { Prisma } from "@prisma/client";
 const messages: Record<number, string> = {
   400: "Invalid request",
   401: "Authentication required",
@@ -20,8 +21,26 @@ const messages: Record<number, string> = {
   429: "Too many requests",
   503: "Not ready",
 };
+/** Extract schema identifiers only, never argument values or source excerpts. */
+export function prismaValidationDetails(error: unknown) {
+  if (!(error instanceof Prisma.PrismaClientValidationError)) return {};
+  const source = error.message.split(String.fromCharCode(27))
+    .map(part => part.replace(/^\[[0-9;]*m/, "")).join("");
+  const unknown = source.match(/Unknown argument\s+[`'"]([A-Za-z_][A-Za-z0-9_]{0,63})[`'"]/);
+  const invalid = source.match(/(?:Invalid value for argument|Argument)\s+[`'"]([A-Za-z_][A-Za-z0-9_]{0,63})[`'"]/);
+  const operation = source.match(/\b(device|auditEvent)\.(findFirst|findUnique|findUniqueOrThrow|create|update)\s*\(/);
+  const argument = (unknown ?? invalid)?.[1];
+  const allowed = new Set(["qrCode", "qrIdentifier", "qrChangeReason", "reason", "requestId", "locationId", "plantId",
+    "id", "version", "expectedVersion", "data", "where", "OR", "actor", "action", "entityId", "beforeJson", "afterJson", "active", "code", "name"]);
+  return {
+    validationKind: unknown ? "UNKNOWN_ARGUMENT" : /is missing/.test(source) ? "MISSING_ARGUMENT" : invalid ? "INVALID_ARGUMENT" : "OTHER",
+    ...(argument && allowed.has(argument) ? { validationArgument: argument } : {}),
+    ...(operation ? { validationOperation: `${operation[1]}.${operation[2]}` } : {}),
+  };
+}
 @Catch()
 class SafeErrors implements ExceptionFilter {
+  constructor(private readonly log: (entry: unknown) => void) {}
   catch(error: unknown, host: ArgumentsHost) {
     const response = host.switchToHttp().getResponse<Response>();
     const parserStatus = (error as { status?: number })?.status;
@@ -35,7 +54,23 @@ class SafeErrors implements ExceptionFilter {
             : parserStatus === 415
               ? 415
               : 500;
-    // Never send/log a Prisma query, SQL URL, token, request body or stack.
+    // Log only typed error identifiers; never the message, SQL, body or stack.
+    if (status >= 500) {
+      const known = error instanceof Prisma.PrismaClientKnownRequestError;
+      const unknown = error instanceof Prisma.PrismaClientUnknownRequestError;
+      const validation = error instanceof Prisma.PrismaClientValidationError;
+      const initialisation = error instanceof Prisma.PrismaClientInitializationError;
+      const source = known || unknown || initialisation ? error.message : "";
+      const number = source.match(/(?:number|code|error\s*(?:number|code))\s*[:=]\s*["']?(\d{1,6})/i)?.[1];
+      this.log({ event: "exception", requestId: response.getHeader("X-Request-Id"), status,
+        errorType: known ? "PrismaClientKnownRequestError" : unknown ? "PrismaClientUnknownRequestError"
+          : validation ? "PrismaClientValidationError" : initialisation ? "PrismaClientInitializationError" : "InternalError",
+        ...(known ? { prismaCode: error.code } : {}),
+        ...(initialisation && error.errorCode ? { prismaCode: error.errorCode } : {}),
+        ...(number ? { sqlErrorNumber: Number(number) } : {}),
+        ...prismaValidationDetails(error),
+      });
+    }
     response.status(status).json({
       statusCode: status,
       message: messages[status] ?? "Internal server error",
@@ -85,6 +120,6 @@ export function configureHttp(
     );
   });
   app.use(json({ limit: "512kb", strict: true, inflate: false }));
-  app.useGlobalFilters(new SafeErrors());
+  app.useGlobalFilters(new SafeErrors(log));
   app.enableShutdownHooks();
 }

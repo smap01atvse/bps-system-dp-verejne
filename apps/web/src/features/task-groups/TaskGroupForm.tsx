@@ -57,7 +57,7 @@ export function TaskGroupForm({
             <input
               name="code"
               required
-              pattern="[A-Za-z0-9_-]+"
+              pattern={"[A-Za-z0-9_\\-]+"}
               maxLength={32}
               defaultValue={item?.code}
             />

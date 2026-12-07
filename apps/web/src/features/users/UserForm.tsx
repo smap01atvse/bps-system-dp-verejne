@@ -71,7 +71,7 @@ export function UserForm({
           </Field>
           {!item && (
             <Field label="Object ID uživatele v Microsoft Entra">
-              <input name="objectId" required pattern="[0-9a-fA-F-]{36}" />
+              <input name="objectId" required pattern={"[0-9a-fA-F\\-]{36}"} />
               <small>
                 Přesný identifikátor z firemního adresáře, nikoli e-mail.
               </small>

@@ -38,7 +38,7 @@ function fixture() {
     groupName: "Frozen group",
     state: "DRAFT",
     version: 1,
-    startedAt: now,
+    qrRequired: false, startedAt: now,
     readyAt: null,
     inspectionId: null,
     taskOccurrences: [
@@ -77,7 +77,11 @@ function fixture() {
   } as LoadedExecution;
   let reports: Prisma.InspectionGetPayload<object>[] = [];
   let audits = 0;
+  const receipts=new Map<string,Record<string,unknown>>();
+  let verified=false;
   const tx = {
+    syncReceipt:{findUnique:async({where}:{where:{id:string}})=>receipts.get(where.id)??null,create:async({data}:{data:{id:string}})=>{receipts.set(data.id,data);return data;}},
+    deviceVerification:{findUnique:async()=>verified?{id:"verified"}:null},
     $queryRaw: async () => [],
     user: {
       findUnique: async () => ({
@@ -184,6 +188,8 @@ function fixture() {
     workflow: new ExecutionWorkflow(db, clock, readings, executions),
     inspections: new InspectionsService(db, clock, executions),
     row: () => row,
+    requireQr:()=>{row.qrRequired=true;},
+    verify:()=>{verified=true;},
     reports: () => reports,
     audits: () => audits,
     setNow: (d: string) => {
@@ -414,3 +420,29 @@ test("clearing is audited, reopens required documentation and cannot affect READ
     }),
   );
 });
+
+test("I2 requires a verified device and replays an acknowledged operation without duplicate writes",async()=>{
+ const f=fixture();f.requireQr();const operationId=randomUUID(),body={...result(),operationId,capturedAt:"2026-11-18T20:00:00Z"};
+ await assert.rejects(f.workflow.save(identity,eid,body));assert.equal(f.row().version,1);
+ f.verify();await f.workflow.save(identity,eid,body);assert.equal(f.row().version,2);const audits=f.audits();
+ await f.workflow.save(identity,eid,body);assert.equal(f.row().version,2);assert.equal(f.audits(),audits);
+ await assert.rejects(f.workflow.save(identity,eid,{...body,items:[{...body.items[0],comment:"Changed"}]}));
+ f.setActive(false);await assert.rejects(f.workflow.save(identity,eid,body));
+});
+test("I2 rejects future and previous-day offline observation timestamps",async()=>{
+ const f=fixture();
+ for(const capturedAt of ["2026-11-19T20:00:00Z","2026-11-17T20:00:00Z","2026-11-18T20:05:00Z"]){await assert.rejects(f.workflow.save(identity,eid,{...result(),operationId:randomUUID(),capturedAt}));assert.equal(f.row().version,1);}
+});
+
+for (const valueKind of ["NUMBER", "HOURS"]) {
+ test(`INFO on ${valueKind} needs a comment, accepts no measurement and remains nonphysical`,async()=>{
+  const f=fixture(); const version=f.row().taskOccurrences[0]!.taskVersion;
+  version.valueKind=valueKind;version.unit=valueKind==="HOURS"?"h":"bar";version.scale=1;
+  await assert.rejects(async()=>f.workflow.save(identity,eid,result("INFO",null)));
+  const saved=await f.workflow.save(identity,eid,result("INFO","Zařízení odstaveno"));
+  assert.equal(saved.summary.remainingRequired,0);assert.equal(saved.summary.physicallyPerformed,0);assert.equal(saved.summary.info,1);
+  assert.equal(saved.items[0]!.result!.numericValue,null);assert.equal(saved.items[0]!.result!.readingId,null);
+  const completed=await f.workflow.transition(identity,eid,{expectedVersion:saved.version});
+  assert.equal(completed.state,"READY");
+ });
+}

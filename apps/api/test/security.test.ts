@@ -6,9 +6,22 @@ import { Test } from "@nestjs/testing";
 import { Controller, Get } from "@nestjs/common";
 import { AppModule } from "../src/app";
 import { Database } from "../src/database";
-import { configureHttp } from "../src/http";
+import { configureHttp, prismaValidationDetails } from "../src/http";
+import { Prisma } from "@prisma/client";
 import { apiContracts } from "../src/contracts";
 import { TokenVerifier } from "../src/auth";
+test("Prisma validation diagnostics retain known schema names without query values or secrets", () => {
+  const error = new Prisma.PrismaClientValidationError(
+    'Invalid `tx.device.update()` invocation: data: { qrChangeReason: "private-label" }; Unknown argument `qrChangeReason`. password=secret',
+    { clientVersion: "6.19.3" },
+  );
+  assert.deepEqual(prismaValidationDetails(error), { validationKind: "UNKNOWN_ARGUMENT", validationArgument: "qrChangeReason", validationOperation: "device.update" });
+  const secret = new Prisma.PrismaClientValidationError('Unknown argument `privateSecretValue`.', { clientVersion: "6.19.3" });
+  assert.deepEqual(prismaValidationDetails(secret), { validationKind: "UNKNOWN_ARGUMENT" });
+  const missing = new Prisma.PrismaClientValidationError('Invalid `tx.auditEvent.create()` invocation: Argument `data` is missing.', { clientVersion: "6.19.3" });
+  assert.deepEqual(prismaValidationDetails(missing), { validationKind: "MISSING_ARGUMENT", validationArgument: "data", validationOperation: "auditEvent.create" });
+  assert.deepEqual(prismaValidationDetails(new Error('password=secret')), {});
+});
 @Controller("test-error")
 class ErrorController {
   @Get() get() {
@@ -149,6 +162,7 @@ test("production runtime principal check rejects db_owner, missing migration and
     retainedColumn: 16,
     qrCodeColumn: 80,
     performerEmailColumn: 508,
+    fieldworkColumn: 1, syncColumn: 64,
     scheduleExceptionColumn: 16,
   };
   for (const patch of [
@@ -160,6 +174,7 @@ test("production runtime principal check rejects db_owner, missing migration and
     { retainedColumn: null },
     { qrCodeColumn: null },
     { performerEmailColumn: null },
+    { fieldworkColumn: null }, { syncColumn: null },
     { scheduleExceptionColumn: null },
   ])
     await assert.rejects(

@@ -27,3 +27,40 @@ it("does not publish an untouched effective version merely because tomorrow was 
  fireEvent.submit(date.form!);await waitFor(()=>expect(screen.getByText("Publikovat definici")).toBeTruthy());
  expect(publishTaskVersion).not.toHaveBeenCalled();
 });
+
+it.each(["Zrušit", "Zavřít", "Escape"])("asks before discarding task edits through %s and preserves them when cancelled", async (action) => {
+ const close=vi.fn();
+ render(<TaskForm plantId="p" today="2026-11-25" timeZone="Europe/Prague" devices={[]} groups={[]} task={{id:"task",latestVersion:definition}} close={close} saved={vi.fn()}/>);
+ fireEvent.change(screen.getByLabelText("Název kontroly"),{target:{value:"Rozepsaná změna"}});
+ if(action==="Escape")fireEvent(screen.getByRole("dialog"),new Event("cancel",{bubbles:true,cancelable:true}));
+ else fireEvent.click(screen.getByRole("button",{name:action}));
+ expect(close).not.toHaveBeenCalled();expect(screen.getByRole("alertdialog")).toBeTruthy();
+ fireEvent.click(screen.getByRole("button",{name:"Pokračovat v úpravě"}));
+ expect(screen.getByLabelText("Název kontroly")).toHaveProperty("value","Rozepsaná změna");
+ expect(screen.queryByRole("alertdialog")).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Zavřít"}));
+ fireEvent.click(screen.getByRole("button",{name:"Zahodit změny a zavřít"}));
+ expect(close).toHaveBeenCalledOnce();expect(publishTaskVersion).not.toHaveBeenCalled();
+});
+it("does not ask for an untouched or reverted definition, including a changed preview range",()=>{
+ const close=vi.fn();
+ render(<TaskForm plantId="p" today="2026-11-25" timeZone="Europe/Prague" devices={[]} groups={[]} task={{id:"task",latestVersion:definition}} close={close} saved={vi.fn()}/>);
+ fireEvent.change(screen.getByLabelText("Název kontroly"),{target:{value:"Jiný název"}});
+ fireEvent.change(screen.getByLabelText("Název kontroly"),{target:{value:definition.name}});
+ fireEvent.change(screen.getByLabelText("Náhled termínů do"),{target:{value:"2027-03-01"}});
+ fireEvent.click(screen.getByRole("button",{name:"Zrušit"}));
+ expect(close).toHaveBeenCalledOnce();expect(screen.queryByRole("alertdialog")).toBeNull();
+});
+it("tracks kind changes without named text fields and blocks closing during publication",async()=>{
+ const close=vi.fn();let resolve!: (value: Awaited<ReturnType<typeof publishTaskVersion>>)=>void;
+ vi.mocked(publishTaskVersion).mockReturnValue(new Promise(r=>{resolve=r;}));
+ render(<TaskForm plantId="p" today="2026-11-25" timeZone="Europe/Prague" devices={[]} groups={[]} task={{id:"task",latestVersion:definition}} close={close} saved={vi.fn()}/>);
+ fireEvent.change(screen.getByLabelText("Frekvence"),{target:{value:"ONCE"}});
+ fireEvent.click(screen.getByRole("button",{name:"Zavřít"}));
+ expect(screen.getByRole("alertdialog")).toBeTruthy();
+ fireEvent.click(screen.getByRole("button",{name:"Pokračovat v úpravě"}));
+ fireEvent.submit((screen.getByLabelText("Název kontroly") as HTMLInputElement).form!);
+ await waitFor(()=>expect(publishTaskVersion).toHaveBeenCalled());
+ expect(screen.getByRole("button",{name:"Zavřít"})).toHaveProperty("disabled",true);
+ expect(close).not.toHaveBeenCalled();resolve({} as Awaited<ReturnType<typeof publishTaskVersion>>);
+});

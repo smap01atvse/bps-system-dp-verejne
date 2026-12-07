@@ -106,10 +106,13 @@ try {
   cpSync("prisma/migrations/202607060009_ui_catalog",join(tmp,"migrations","202607060009_ui_catalog"),{recursive:true});
   cpSync("prisma/migrations/202607080010_schedule_exceptions",join(tmp,"migrations","202607080010_schedule_exceptions"),{recursive:true});
   cpSync("prisma/migrations/202607090011_future_task_version_correction",join(tmp,"migrations","202607090011_future_task_version_correction"),{recursive:true});
+  cpSync("prisma/migrations/202607190012_fieldwork",join(tmp,"migrations","202607190012_fieldwork"),{recursive:true});
   prisma(["migrate", "deploy"], "04-upgrade");
   prisma(["migrate", "deploy"], "05-idempotent-deploy");
   const upgradedDevice=await db.device.findUniqueOrThrow({where:{id:legacyDeviceId}});
   if(upgradedDevice.qrIdentifier!==legacyQr || upgradedDevice.qrCode!=="UPGRADE00001") throw Error("QR backfill changed device identity or code mismatch");
+  const [fieldwork] = await db.$queryRaw`SELECT COL_LENGTH('dbo.DailyGroupExecution','qrRequired') qr, COL_LENGTH('dbo.SyncReceipt','requestHash') receipt`;
+  if(fieldwork.qr!==1||fieldwork.receipt!==64)throw Error("Migration 012 missing");
   const row = await db.inspection.findUniqueOrThrow({
     where: { id: reportId },
   });
@@ -130,7 +133,7 @@ try {
         database: name,
         verifiedAt: new Date().toISOString(),
         baseline: 6,
-        target: 10,
+        target: 12,
         ddlRollback: true,
         legacyBackfill: true,
         repeatedDeploy: true,

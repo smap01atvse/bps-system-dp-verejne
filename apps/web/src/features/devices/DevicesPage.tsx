@@ -1,3 +1,5 @@
+import { DeviceResources } from "../fieldwork/DeviceResources";
+import { Modal } from "../../shared/components/ui";
 import { useEffect, useState } from "react";
 import { listDevices, listLocations } from "../../shared/api/api-client";
 import { PagePanel } from "../../shared/components/PagePanel";
@@ -12,6 +14,7 @@ export function DevicesPage({
   plantId: string;
   canManage: boolean;
 }) {
+  const [resources,setResources]=useState<Device>();
   const [devices, setDevices] = useState<Device[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
   const [busy, setBusy] = useState(false);
@@ -66,7 +69,7 @@ export function DevicesPage({
               <tr>
                 <th>Název</th>
                 <th>QR kód</th>
-                <th>Stav</th>
+                <th>Stav</th><th>Podklady</th>
                 {canManage && <th>Akce</th>}
               </tr>
             </thead>
@@ -75,7 +78,7 @@ export function DevicesPage({
                 <tr key={d.id}>
                   <td><span className="name-with-icon"><img className="ui-icon" src="/icons/dokument_blue.svg" alt="" />{d.name}</span></td>
                   <td>{d.qrCode ?? "—"}</td>
-                  <td>{d.active ? "Aktivní" : "Neaktivní"}</td>
+                  <td>{d.active ? "Aktivní" : "Neaktivní"}</td><td><button className="text-button" onClick={()=>setResources(d)}>Dokumentace</button></td>
                   {canManage && (
                     <td>
                       <button
@@ -98,6 +101,7 @@ export function DevicesPage({
           </p>
         )}
       </PagePanel>
+      {resources&&<Modal title={resources.name} close={()=>setResources(undefined)}><DeviceResources deviceId={resources.id} canManage={canManage&&resources.active}/></Modal>}
       {editor && (
         <DeviceForm
           item={editor.item}

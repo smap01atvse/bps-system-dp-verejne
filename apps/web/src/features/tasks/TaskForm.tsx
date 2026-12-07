@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   createTask,
   publishTaskVersion,
@@ -17,6 +17,11 @@ function shift(day: string, n: number) {
   const d = new Date(day + "T00:00:00Z");
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
+}
+function formSnapshot(form: HTMLFormElement) {
+  const entries: [string, FormDataEntryValue][] = [];
+  new FormData(form).forEach((value, key) => { if (key !== "previewTo") entries.push([key, value]); });
+  return JSON.stringify(entries);
 }
 export function TaskForm({
   plantId,
@@ -38,6 +43,11 @@ export function TaskForm({
   saved: () => void;
 }) {
   const form = useRef<HTMLFormElement>(null);
+  const initialForm = useRef<string | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  useEffect(() => {
+    if (form.current) initialForm.current = formSnapshot(form.current);
+  }, []);
   const initial = task?.latestVersion;
   const [kind, setKind] = useState<Definition["scheduleKind"]>(
     initial?.scheduleKind ?? "RECURRING",
@@ -55,6 +65,12 @@ export function TaskForm({
     ? initial.effectiveFromDate
     : earliestEffectiveDate;
   const [effectiveDate, setEffectiveDate] = useState(effective);
+  function requestClose() {
+    if (busy) return;
+    if (form.current && initialForm.current !== formSnapshot(form.current)) {
+      setConfirmDiscard(true);
+    } else close();
+  }
   function definition(): Definition {
     const f = new FormData(form.current!);
     return {
@@ -143,15 +159,23 @@ export function TaskForm({
   return (
     <Modal
       title={!task ? "Nový kontrolní úkol" : correctingFutureVersion ? "Upravit budoucí nastavení kontroly" : "Publikovat novou verzi úkolu"}
-      close={() => {
-        if (!busy) close();
-      }}
+      close={requestClose}
+      closeDisabled={busy}
     >
       <form
         ref={form}
         onSubmit={(e) => void submit(e)}
         onChange={() => setDates(undefined)}
       >
+        {confirmDiscard && (
+          <section className="notice" role="alertdialog" aria-label="Zahodit změny definice kontroly">
+            <p>Zahodit neuložené změny kontroly? Uložená definice zůstane zachována.</p>
+            <div className="form-actions">
+              <button type="button" className="secondary" onClick={() => setConfirmDiscard(false)}>Pokračovat v úpravě</button>
+              <button type="button" onClick={close}>Zahodit změny a zavřít</button>
+            </div>
+          </section>
+        )}
         <fieldset disabled={busy}>
           <ErrorMessage message={error} />
           <p className="hint">
@@ -230,6 +254,7 @@ export function TaskForm({
           </label>
           <Field label="Typ hodnoty">
             <select
+              name="valueKind"
               value={valueKind}
               onChange={(e) =>
                 setValueKind(e.target.value as Definition["valueKind"])
@@ -266,6 +291,7 @@ export function TaskForm({
           )}
           <Field label="Frekvence">
             <select
+              name="scheduleKind"
               value={kind}
               onChange={(e) =>
                 setKind(e.target.value as Definition["scheduleKind"])
@@ -340,7 +366,7 @@ export function TaskForm({
             </div>
           )}
           <footer className="form-actions">
-            <button type="button" className="secondary" onClick={close}>
+            <button type="button" className="secondary" onClick={requestClose}>
               Zrušit
             </button>
             <button type="submit">

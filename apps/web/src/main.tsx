@@ -7,3 +7,7 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </React.StrictMode>,
 );
+
+if(import.meta.env.PROD&&'serviceWorker' in navigator){
+  void navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}

@@ -1,3 +1,4 @@
+import { fieldworkContracts } from "./fieldwork/contracts";
 import { auditContracts } from "./audit/audit";
 import { inspectionContracts } from "./inspections/contracts";
 import { readingContracts } from "./readings/contracts";
@@ -84,11 +85,13 @@ const listedUser = storedUser.omit({ tenantId: true }).extend({
   memberships: z.array(membership.omit({ userId: true })),
 });
 export const deviceInput = z
-  .object({ plantId: idSchema, locationId: idSchema.nullable(), code, name })
+  .object({ plantId: idSchema, locationId: idSchema.nullable(), code, name,
+    qrCode: z.string().trim().min(1).max(40).optional() })
   .strict();
 export const deviceUpdate = deviceInput
   .omit({ plantId: true })
-  .extend({ active: z.boolean(), expectedVersion: version })
+  .extend({ active: z.boolean(), expectedVersion: version,
+    qrChangeReason: z.string().trim().min(1).max(1000).optional() })
   .strict();
 export const groupInput = z.object({ plantId: idSchema, code, name }).strict();
 export const groupUpdate = groupInput
@@ -124,6 +127,7 @@ const assignment = z.object({
   version: z.number().int(),
 });
 export const apiContracts = [
+  ...fieldworkContracts,
   ...auditContracts,
   ...taskContracts,
   ...inspectionContracts,
@@ -207,6 +211,7 @@ export const apiContracts = [
     path: "/me",
     response: z.object({
       id: idSchema,
+      displayName: z.string(),
       roleCode: z.enum(roles),
       plantIds: z.array(idSchema),
       plants: z.array(plant),

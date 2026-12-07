@@ -81,7 +81,7 @@ export function OperationsView({
         <InspectionsPage key={plantId} plantId={plantId} />
       )}
       {tab === "readings" && (
-        <ReadingsPage key={plantId} plantId={plantId} canCorrect={canManage} />
+        <ReadingsPage key={plantId} plantId={plantId} timeZone={plants.find((p) => p.id === plantId)?.timeZone ?? "UTC"} canCorrect={canManage} />
       )}
       {tab === "audit" && ["ADMIN", "SUPERVISOR", "MANAGER"].includes(me.roleCode) && (
         <AuditPage key={plantId} plantId={plantId} admin={admin} />

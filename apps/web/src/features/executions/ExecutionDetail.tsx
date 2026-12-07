@@ -1,3 +1,9 @@
+import { accountKey } from "../../shared/api/auth";
+import { removeLocal } from "../fieldwork/local-store";
+import { QrScanner } from "../fieldwork/QrScanner";
+import { DeviceResources } from "../fieldwork/DeviceResources";
+import { hasPending } from "../fieldwork/outbox";
+import { getDeviceVerifications } from "../../shared/api/api-client";
 import { useEffect, useState } from "react";
 import {
   completeExecution,
@@ -39,7 +45,23 @@ export function ExecutionDetail({
       alive = false;
     };
   }, [id, refresh]);
+  const [verified, setVerified] = useState<string[]>([]);
+  useEffect(() => {
+    if (data?.qrRequired && data.canEdit)
+      void getDeviceVerifications(id)
+        .then((v) => setVerified(v.deviceIds))
+        .catch(() => setVerified([]));
+  }, [id, data?.qrRequired, data?.canEdit]);
+  useEffect(() => {
+    const refresh = () => setRefresh((v) => v + 1);
+    window.addEventListener("bps-synced", refresh);
+    return () => window.removeEventListener("bps-synced", refresh);
+  }, []);
   async function transition(reopen: boolean) {
+    if (await hasPending()) {
+      setError("Nejprve vyřešte místní frontu.");
+      return;
+    }
     if (!data) return;
     setBusy(true);
     setError("");
@@ -64,6 +86,29 @@ export function ExecutionDetail({
       ? data.items.find((i) => i.taskId === editing)
       : undefined;
   const isEditing = !!editingItem;
+  if (
+    data &&
+    editingItem &&
+    data.qrRequired &&
+    !verified.includes(editingItem.deviceId)
+  )
+    return (
+      <Modal
+        title="Skenovat QR kód"
+        className="qr-dialog"
+        close={() => {
+          setEditing(undefined);
+          if (initialTaskId) close();
+        }}
+      >
+        <QrScanner
+          executionId={id}
+          deviceId={editingItem.deviceId}
+          name={editingItem.deviceName}
+          verified={setVerified}
+        />
+      </Modal>
+    );
   return (
     <Modal
       title={
@@ -74,7 +119,11 @@ export function ExecutionDetail({
         "Kontrolní okruh"
       }
       wide={!isEditing && !initialTaskId}
-      className={isEditing ? "result-dialog" : undefined}
+      className={
+        isEditing
+          ? `result-dialog ${data?.qrRequired ? "media-dialog" : ""}`
+          : undefined
+      }
       closeDisabled={busy || formBusy}
       close={() => {
         if (busy || formBusy) return;
@@ -88,12 +137,32 @@ export function ExecutionDetail({
           role="alertdialog"
           aria-label="Zahodit rozepsané změny"
         >
-          <p>Opravdu zavřít formulář? Rozepsané změny se neuloží.</p>
+          <p>
+            Opravdu zavřít formulář? Rozepsaný formulář bude zahozen. Již
+            potvrzené výsledky a neodeslaná operace v místní frontě zůstanou
+            zachovány.
+          </p>
           <div className="form-actions">
             <button className="secondary" onClick={() => setDiscard(false)}>
               Pokračovat v úpravě
             </button>
-            <button onClick={close}>Zahodit změny a zavřít</button>
+            <button
+              onClick={() => {
+                const account = accountKey();
+                if (account && data && editingItem)
+                  void removeLocal(
+                    account,
+                    `form:${data.id}:${editingItem.occurrenceId}:${data.version}`,
+                  )
+                    .then(close)
+                    .catch(() =>
+                      setError("Místní formulář se nepodařilo odstranit."),
+                    );
+                else close();
+              }}
+            >
+              Zahodit změny a zavřít
+            </button>
           </div>
         </section>
       )}
@@ -113,7 +182,14 @@ export function ExecutionDetail({
       {data ? (
         <>
           <p className="execution-meta">
-            Provozní den {data.businessDate} ({data.timeZone}) ·{" "}
+            Provozní den{" "}
+            {data.qrRequired
+              ? new Date(`${data.businessDate}T00:00:00Z`).toLocaleDateString(
+                  "cs-CZ",
+                  { timeZone: "UTC" },
+                )
+              : `${data.businessDate} (${data.timeZone})`}{" "}
+            ·{" "}
             {data.state === "DRAFT"
               ? "Rozpracováno"
               : data.state === "READY"
@@ -164,15 +240,29 @@ export function ExecutionDetail({
                 {isEditing && (
                   <h3 className="information-heading">Informace</h3>
                 )}
-                <p className="instructions">
-                  {item.definition.instructions || "Bez dalších pokynů."}
-                </p>
+                {isEditing && data.qrRequired ? (
+                  item.definition.instructions && (
+                    <details className="control-instructions">
+                      <summary>Pokyny ke kontrole</summary>
+                      <p>{item.definition.instructions}</p>
+                    </details>
+                  )
+                ) : (
+                  <p className="instructions">
+                    {item.definition.instructions || "Bez dalších pokynů."}
+                  </p>
+                )}
                 {editingItem?.taskId === item.taskId ? (
                   <ResultForm
                     execution={data}
                     onBusyChange={setFormBusy}
                     item={item}
-                    history={<InlineTaskHistory taskId={item.taskId} />}
+                    history={
+                      <InlineTaskHistory
+                        taskId={item.taskId}
+                        defaultOpen={data.qrRequired}
+                      />
+                    }
                     saved={(updated) => {
                       setData(updated);
                       setEditing(undefined);
@@ -212,6 +302,19 @@ export function ExecutionDetail({
                     )}
                   </>
                 )}
+                {data.qrRequired &&
+                  !isEditing &&
+                  (!canEdit || verified.includes(item.deviceId)) && (
+                    <DeviceResources
+                      deviceId={item.deviceId}
+                      occurrenceId={item.occurrenceId ?? undefined}
+                      canAttach={
+                        !!canEdit &&
+                        data.state === "DRAFT" &&
+                        verified.includes(item.deviceId)
+                      }
+                    />
+                  )}
               </article>
             ))}
           <div className="form-actions" hidden={isEditing}>

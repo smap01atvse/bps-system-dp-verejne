@@ -1,12 +1,12 @@
-# Kontroly bioplynových stanic – Evidence a provádění kontrol
+# Kontroly bioplynových stanic – Identifikace zařízení a práce při výpadku
 
 Zdrojový projekt `bps-system` k diplomové práci **Softwarové řešení pro podporu kontroly bioplynových stanic** (FIS VŠE, 2026). Aplikace vznikla pro potřeby společnosti EFG. Klient používá React a Vite, API NestJS a TypeScript, databázovou vrstvu Prisma ORM 6.19.3 a SQL Server / Azure SQL.
 
 ## Rozsah této verze
 
-Přiřazování okruhů, denní plán, kontrolní formuláře, odečty motohodin, odeslání reportů, historie a řízení přístupu.
+Funkce I1 rozšiřuje QR identifikace zařízení, fotografie, referenční dokumentace a místní uchování a synchronizace rozpracovaných výsledků.
 
-Období iterace podle harmonogramu práce: 22. 6.–14. 7. 2026. Databázové schéma obsahuje migrace 001–011; poslední má identifikátor `202607090011_future_task_version_correction`. Jejich úplné názvy a kontrolní součty jsou v [migrační evidenci](docs/verification/migrace.csv).
+Období iterace podle harmonogramu práce: 15.–28. 7. 2026. Databázové schéma obsahuje migrace 001–012; poslední má identifikátor `202607190012_fieldwork`. Jejich úplné názvy a kontrolní součty jsou v [migrační evidenci](docs/verification/migrace.csv).
 
 ## První spuštění
 
@@ -41,7 +41,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Prohlížečové testy používají syntetická data. SQL integrační a upgrade testy vyžadují samostatnou zahoditelnou databázi `bps_test` a oprávnění vytvořit dočasnou upgrade databázi. Připravte `.env.test` ručně podle vývojové příručky (samostatná URL pro `bps_test`). Následující příkaz testovací databázi resetuje; nikdy jej nepoužívejte nad pracovními nebo provozními daty.
+Prohlížečové testy používají syntetická data. SQL integrační a upgrade testy vyžadují samostatnou zahoditelnou databázi `bps_test` a oprávnění vytvořit dočasnou upgrade databázi. Připravte `.env.test` podle `.env.test.example`. Následující příkaz testovací databázi resetuje; nikdy jej nepoužívejte nad pracovními nebo provozními daty.
 
 ```bash
 env -u DATABASE_URL BPS_INTEGRATION_CONFIRM=fresh-isolated-db \
@@ -65,7 +65,7 @@ Podrobný postup, instalace systémových závislostí pro Chromium a zaznamenan
 
 ## Dokumentace
 
-- [Rozcestník dokumentace](docs/README.md) a [popis iterace I1](docs/iterace/I1/README.md).
+- [Rozcestník dokumentace](docs/README.md) a [popis iterace I2](docs/iterace/I2/README.md).
 - [Architektura](docs/spolecne/ARCHITEKTURA.md), [databáze](docs/spolecne/DATABAZE.md), [bezpečnost](docs/spolecne/BEZPECNOST.md) a [uživatelská příručka](docs/spolecne/UZIVATELSKA_PRIRUCKA.md).
 - [Nasazení](docs/spolecne/NASAZENI.md), [obnova](docs/spolecne/OBNOVA.md), [výsledky technických zkoušek](docs/verification/README.md) a [uživatelské ověření](docs/acceptance/README.md).
 

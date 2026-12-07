@@ -12,7 +12,9 @@ import {
   ConflictException,
   ForbiddenException,
   NotFoundException,
+  BadRequestException,
 } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { Database } from "./database";
 import { AuthRequest, Identity } from "./auth";
@@ -41,6 +43,15 @@ export function requireAssignmentRole(actor: Actor) {
 @Injectable()
 export class CatalogService {
   constructor(private readonly db: Database) {}
+  private async ensureQrAvailable(tx: Prisma.TransactionClient, qrCode: string, ownId?: string) {
+    // The scanner accepts both the printed code and a legacy UUID alias.
+    const uuid = idSchema.safeParse(qrCode);
+    const collision = await tx.device.findFirst({ where: { OR: [
+      { qrCode, ...(ownId ? { id: { not: ownId } } : {}) },
+      ...(uuid.success ? [{ qrIdentifier: uuid.data }] : []),
+    ] } });
+    if (collision) throw new ConflictException("QR_CODE_ALREADY_USED");
+  }
   private async run<T>(
     identity: Identity,
     write: boolean,
@@ -128,7 +139,14 @@ export class CatalogService {
       await tx.$queryRaw`SELECT id FROM dbo.Plant WITH (UPDLOCK,HOLDLOCK) WHERE id=${data.plantId}`;
       const plant = await tx.plant.findUniqueOrThrow({where:{id:data.plantId}});
       const count = await tx.device.count({where:{plantId:data.plantId}});
-      const qrCode = `${plant.code.toUpperCase()}${String(count + 1).padStart(5, "0")}`;
+      let next = count + 1;
+      let qrCode = data.qrCode ?? `${plant.code.toUpperCase()}${String(next).padStart(5, "0")}`;
+      if (!data.qrCode) {
+        while (await tx.device.findFirst({ where: { qrCode } })) {
+          qrCode = `${plant.code.toUpperCase()}${String(++next).padStart(5, "0")}`;
+        }
+      }
+      await this.ensureQrAvailable(tx, qrCode);
       const result = await tx.device.create({ data: {...data, qrCode} });
       await audit(
         tx,
@@ -144,20 +162,46 @@ export class CatalogService {
   }
   updateDevice(identity: Identity, raw: string, input: unknown) {
     const id = parse(idSchema, raw);
-    const { expectedVersion, ...data } = parse(deviceUpdate, input);
+    const { expectedVersion, qrChangeReason, ...data } = parse(deviceUpdate, input);
     return this.run(identity, true, async (tx, a) => {
       requireCatalogRole(a);
       const before = await tx.device.findUnique({ where: { id } });
       if (!before) throw new NotFoundException();
       await this.plant(tx, a, before.plantId);
       if (before.version !== expectedVersion) throw new ConflictException();
-      if (data.locationId !== before.locationId)
-        await this.location(tx, before.plantId, data.locationId);
+      const qrChanged = data.qrCode !== undefined && data.qrCode !== before.qrCode;
+      if (qrChanged) {
+        if (!qrChangeReason) throw new BadRequestException("QR_CHANGE_REASON_REQUIRED");
+        await this.ensureQrAvailable(tx, data.qrCode!, id);
+      }
+      const { locationId, ...fields } = data;
+      // locationId participates in a composite FK sharing plantId with another
+      // relation. Never mix it into Prisma's checked scalar update payload.
+      // An unchanged location is left untouched. A requested move/clear uses a
+      // parameterised update in this same serializable transaction, preserving
+      // plantId and letting the composite database FK enforce the plant scope.
+      if (locationId !== before.locationId) {
+        await this.location(tx, before.plantId, locationId);
+        // A bound JS null can be inferred as SQL int. Use a literal NULL for
+        // clearing this uniqueidentifier FK; bind non-null UUIDs explicitly.
+        const changed = locationId === null
+          ? await tx.$executeRaw`UPDATE dbo.Device SET locationId=NULL WHERE id=${id} AND version=${expectedVersion}`
+          : await tx.$executeRaw`UPDATE dbo.Device SET locationId=CONVERT(uniqueidentifier, ${locationId}) WHERE id=${id} AND version=${expectedVersion}`;
+        if (changed !== 1) throw new ConflictException();
+      }
       const result = await tx.device.update({
         where: { id, version: expectedVersion },
-        data: { ...data, version: { increment: 1 } },
+        data: { ...fields, ...(qrChanged ? { qrIdentifier: randomUUID() } : {}), version: { increment: 1 } },
       });
       await audit(tx, a, "DEVICE_UPDATED", id, before, result, before.plantId);
+      if (qrChanged) {
+        await tx.auditEvent.create({ data: {
+          actor: a.id, action: "DEVICE_QR_CHANGED", entityId: id, plantId: before.plantId,
+          reason: qrChangeReason,
+          beforeJson: JSON.stringify({ qrCode: before.qrCode, qrIdentifier: before.qrIdentifier }),
+          afterJson: JSON.stringify({ qrCode: result.qrCode, qrIdentifier: result.qrIdentifier }),
+        } });
+      }
       return result;
     });
   }

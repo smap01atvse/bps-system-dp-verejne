@@ -42,3 +42,13 @@ DENY UPDATE, DELETE ON dbo.Inspection TO [bps_runtime];
 
 -- Migrations are a deployment concern, including their ledger and any new DDL.
 DENY SELECT, INSERT, UPDATE, DELETE ON dbo._prisma_migrations TO [bps_runtime];
+
+-- I2: private resources and append-only QR/synchronization evidence (migration 012).
+GRANT INSERT ON dbo.DeviceVerification TO [bps_runtime];
+GRANT INSERT ON dbo.FieldAttachment TO [bps_runtime];
+GRANT INSERT ON dbo.DeviceDocument TO [bps_runtime];
+GRANT INSERT ON dbo.SyncReceipt TO [bps_runtime];
+DENY UPDATE, DELETE ON dbo.DeviceVerification TO [bps_runtime];
+DENY UPDATE, DELETE ON dbo.FieldAttachment TO [bps_runtime];
+DENY UPDATE, DELETE ON dbo.DeviceDocument TO [bps_runtime];
+DENY UPDATE, DELETE ON dbo.SyncReceipt TO [bps_runtime];

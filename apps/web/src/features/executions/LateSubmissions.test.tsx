@@ -1,0 +1,51 @@
+import React from "react";
+import {afterEach,beforeEach,expect,it,vi} from "vitest";
+import {cleanup,fireEvent,render,screen,waitFor} from "@testing-library/react";
+import {api} from "../../shared/api/auth";
+import {LateSubmissions, LateSubmissionsDialog} from "./LateSubmissions";
+vi.mock("../../shared/api/auth",()=>({api:vi.fn(),accountKey:()=>""}));
+const group={id:"g",name:"Včerejší okruh",state:"READY",performerId:"u",executionId:"e",version:3};
+const plan={plantId:"p",date:"2026-11-26",today:"2026-11-27",groups:[group,{...group,id:"other",name:"Cizí okruh",performerId:"other",executionId:"other"},{...group,id:"draft",name:"Rozepsaný okruh",state:"DRAFT",executionId:"draft"}]};
+beforeEach(()=>{HTMLDialogElement.prototype.showModal=vi.fn(function(this:HTMLDialogElement){this.setAttribute("open","");});HTMLDialogElement.prototype.close=vi.fn();});
+afterEach(()=>{cleanup();vi.resetAllMocks();});
+it("sends only own completed previous-day groups with the original date and refreshes",async()=>{
+ const submitted=vi.fn();
+ vi.mocked(api).mockImplementation(async(path)=>path.startsWith("/plants/p/plan")?plan:{id:"i"});
+ render(<LateSubmissions plantId="p" actorId="u" today="2026-11-27" submitted={submitted}/>);
+ fireEvent.click(await screen.findByRole("checkbox",{name:"Včerejší okruh"}));
+ expect(screen.queryByRole("checkbox",{name:"Cizí okruh"})).toBeNull();
+ expect(screen.queryByRole("checkbox",{name:"Rozepsaný okruh"})).toBeNull();
+ expect(screen.queryByRole("button",{name:/Vyplnit|Znovu otevřít/})).toBeNull();
+ fireEvent.click(screen.getByRole("button",{name:"Definitivně odeslat inspekci"}));
+ await waitFor(()=>expect(submitted).toHaveBeenCalledOnce());
+ const post=vi.mocked(api).mock.calls.find(([,init])=>init?.method==="POST");
+ expect(post?.[0]).toBe("/plants/p/inspections");
+ expect(JSON.parse(String(post?.[1]?.body))).toEqual({businessDate:"2026-11-26",executions:[{id:"e",expectedVersion:3}]});
+});
+it("supports older dates and does not request today's or future plan",async()=>{
+ vi.mocked(api).mockResolvedValue({...plan,groups:[]});
+ render(<LateSubmissions plantId="p" actorId="u" today="2026-11-27" submitted={vi.fn()}/>);
+ await screen.findByText("Žádné vlastní dokončené okruhy připravené k odeslání.");
+ const date=screen.getByLabelText("Den dokončených okruhů");
+ fireEvent.change(date,{target:{value:"2026-11-24"}});
+ await waitFor(()=>expect(api).toHaveBeenCalledWith("/plants/p/plan?date=2026-11-24",{method:"GET"}));
+ await screen.findByText("Žádné vlastní dokončené okruhy připravené k odeslání.");
+ vi.mocked(api).mockClear();fireEvent.change(date,{target:{value:"2026-11-27"}});
+ expect(api).not.toHaveBeenCalled();
+});
+it("can retry a rejected historical plan load",async()=>{
+ vi.mocked(api).mockRejectedValueOnce(new Error("Chyba spojení")).mockResolvedValue({...plan,groups:[]});
+ render(<LateSubmissions plantId="p" actorId="u" today="2026-11-27" submitted={vi.fn()}/>);
+ await screen.findByRole("alert");fireEvent.click(screen.getByRole("button",{name:"Zkusit načíst znovu"}));
+ await screen.findByText("Žádné vlastní dokončené okruhy připravené k odeslání.");
+});
+it("locks date and closing while a submission awaits acknowledgement",async()=>{
+ let resolve!:(v:unknown)=>void;
+ vi.mocked(api).mockImplementation(async(path,init)=>init?.method==="POST"?new Promise(r=>{resolve=r;}):plan);
+ render(<LateSubmissionsDialog plantId="p" actorId="u" today="2026-11-27" submitted={vi.fn()} close={vi.fn()}/>);
+ fireEvent.click(await screen.findByRole("checkbox",{name:"Včerejší okruh"}));
+ fireEvent.click(screen.getByRole("button",{name:"Definitivně odeslat inspekci"}));
+ await waitFor(()=>expect(screen.getByRole("button",{name:"Zavřít"})).toHaveProperty("disabled",true));
+ expect(screen.getByLabelText("Den dokončených okruhů")).toHaveProperty("disabled",true);
+ resolve({id:"i"});await screen.findByText(/byla definitivně odeslána/);
+});

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Controller, Get } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
+import { AdminService } from "../src/admin";
 import { AppModule } from "../src/app";
 import { Database } from "../src/database";
 import { configureHttp } from "../src/http";
@@ -463,4 +464,21 @@ test("HTTP workflow routes carry verified identity, versions and idempotency hea
   } finally {
     await app.close();
   }
+});
+
+test("own profile exposes the authenticated application's display name", async () => {
+  const tx = {
+    user: {
+      findUnique: async () => ({id:"u",active:true,roleCode:"OPERATOR",userPlants:[{plantId:"p"}]}),
+      findUniqueOrThrow: async (query: unknown) => {
+        assert.deepEqual(query,{where:{id:"u"},select:{displayName:true}});
+        return {displayName:"Testovací operátor"};
+      },
+    },
+    plant: {findMany:async()=>[]},
+  };
+  const db = {$transaction: async (fn: (tx: unknown)=>Promise<unknown>) => fn(tx)} as unknown as Database;
+  const result=await new AdminService(db).me({tenantId:"tenant",objectId:"object"});
+  assert.equal(result.displayName,"Testovací operátor");assert.equal(result.id,"u");
+  assert.equal(result.roleCode,"OPERATOR");
 });

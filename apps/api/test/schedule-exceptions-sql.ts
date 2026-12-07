@@ -1,3 +1,4 @@
+import { autoVerifiedExecutions } from "./fieldwork-fixture";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Database } from "../src/database";
@@ -5,7 +6,6 @@ import { Identity } from "../src/auth";
 import { AdminService } from "../src/admin";
 import { CatalogService } from "../src/catalog";
 import { TasksService } from "../src/tasks/tasks";
-import { ExecutionsService } from "../src/executions/executions";
 import { ExecutionWorkflow } from "../src/executions/workflow";
 import { ReadingsService } from "../src/readings/readings";
 import { InspectionsService } from "../src/inspections/inspections";
@@ -15,7 +15,7 @@ import { businessDate } from "../src/assignment-range";
 export async function verifyScheduleExceptionsSql(db: Database, admin: Identity) {
   let instant=new Date(); const clock={now:()=>instant};
   const management=new AdminService(db), catalog=new CatalogService(db), tasks=new TasksService(db,clock);
-  const executions=new ExecutionsService(db,clock), readings=new ReadingsService(db,clock);
+  const executions=autoVerifiedExecutions(db,clock), readings=new ReadingsService(db,clock);
   const workflow=new ExecutionWorkflow(db,clock,readings,executions), inspections=new InspectionsService(db,clock,executions);
   const plant=await management.createPlant(admin,{code:"SCHEDULE10",name:"Planning exceptions",timeZone:"Europe/Prague"});
   const group=await catalog.createGroup(admin,{plantId:plant.id,code:"G",name:"Schedule group"});

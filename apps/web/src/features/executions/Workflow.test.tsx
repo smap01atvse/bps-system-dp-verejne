@@ -11,7 +11,7 @@ import { api } from "../../shared/api/auth";
 import { ExecutionDetail } from "./ExecutionDetail";
 import { SubmitInspection } from "./SubmitInspection";
 import { InspectionsPage } from "../inspections/InspectionsPage";
-vi.mock("../../shared/api/auth", () => ({ api: vi.fn() }));
+vi.mock("../../shared/api/auth", () => ({ api: vi.fn(), accountKey:()=>"" }));
 const definition = {
   id: "v1",
   taskId: "t1",
@@ -517,4 +517,18 @@ it("closing the result form asks before discarding an unsaved comment", async ()
     "value",
     "Rozepsaná poznámka",
   );
+});
+
+it.each(["NUMBER", "HOURS"])("INFO on a %s control requires comment but no measurement", async(valueKind)=>{
+ const item={...initial.items[0],definition:{...definition,valueKind,unit:valueKind==="HOURS"?"h":"bar",scale:1}};
+ vi.mocked(api).mockResolvedValue({...initial,items:[item]});
+ render(<ExecutionDetail id="e1" close={vi.fn()}/>);
+ fireEvent.click(await screen.findByRole("button",{name:"Vyplnit kontrolu"}));
+ fireEvent.click(screen.getByRole("radio",{name:"Informace"}));
+ expect(screen.queryByLabelText("Stav motohodin (h)")).toBeNull();
+ expect(screen.queryByLabelText(/Naměřená hodnota/)).toBeNull();
+ expect(screen.getByLabelText("Komentář (povinný)")).toHaveProperty("required",true);
+ fireEvent.change(screen.getByLabelText("Komentář (povinný)"),{target:{value:"Zařízení je odstavené"}});
+ fireEvent.click(screen.getByRole("button",{name:"Uložit koncept výsledku"}));
+ await waitFor(()=>expect(api).toHaveBeenCalledWith("/executions/e1/results",{method:"PATCH",body:JSON.stringify({expectedVersion:1,items:[{occurrenceId:"o1",outcome:"INFO",comment:"Zařízení je odstavené",numericValue:null}]})}));
 });

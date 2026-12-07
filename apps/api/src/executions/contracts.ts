@@ -35,6 +35,7 @@ const summary = z.object({
   info: z.number().int(),
 });
 export const executionResponse = z.object({
+  qrRequired: z.boolean().optional(),
   id,
   plantId: id,
   taskGroupId: id,
@@ -75,6 +76,8 @@ export const planResponse = z.object({
       version: z.number().int().nullable(),
       state: z.string().nullable(),
       canStart: z.boolean(),
+      qrRequired: z.boolean().optional(),
+      verifiedDeviceIds: z.array(id).optional(),
       summary,
       items: z.array(item),
     }),
@@ -86,6 +89,8 @@ export const versionInput = z
   .strict();
 export const resultInput = versionInput
   .extend({
+    operationId: id.optional(),
+    capturedAt: z.iso.datetime().optional(),
     items: z
       .array(
         z

@@ -1,4 +1,84 @@
 export interface paths {
+    "/executions/{id}/device-verifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getDeviceVerifications"];
+        put?: never;
+        post: operations["verifyDeviceQr"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{id}/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getDeviceResources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addDeviceFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addDeviceDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/field-files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getFieldFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/audit": {
         parameters: {
             query?: never;
@@ -523,6 +603,462 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getDeviceVerifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        deviceIds: string[];
+                    };
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    verifyDeviceQr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    deviceId: string;
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        deviceIds: string[];
+                    };
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getDeviceResources: {
+        parameters: {
+            query?: {
+                occurrenceId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        files: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            mime: string;
+                            kind: string;
+                            createdAt: string;
+                        }[];
+                        documents: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            url: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    addDeviceFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    id: string;
+                    title: string;
+                    /** @enum {string} */
+                    mime: "image/jpeg" | "image/png";
+                    base64: string;
+                    /** Format: uuid */
+                    occurrenceId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        mime: string;
+                        kind: string;
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    addDeviceDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    id: string;
+                    title: string;
+                    /** Format: uri */
+                    url: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        url: string;
+                    };
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getFieldFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        mime: string;
+                        kind: string;
+                        createdAt: string;
+                        base64: string;
+                    };
+                };
+            };
+            /** @description Request rejected; no partial mutation committed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request rejected; no partial mutation committed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listAudit: {
         parameters: {
             query?: {
@@ -1555,6 +2091,7 @@ export interface operations {
                             info: number;
                         };
                         groups: {
+                            qrRequired?: boolean;
                             /** Format: uuid */
                             id: string;
                             /** Format: uuid */
@@ -2088,6 +2625,10 @@ export interface operations {
             content: {
                 "application/json": {
                     expectedVersion: number;
+                    /** Format: uuid */
+                    operationId?: string;
+                    /** Format: date-time */
+                    capturedAt?: string;
                     items: {
                         /** Format: uuid */
                         occurrenceId: string;
@@ -2115,6 +2656,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        qrRequired?: boolean;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -2293,6 +2835,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        qrRequired?: boolean;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -2471,6 +3014,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        qrRequired?: boolean;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -2666,6 +3210,8 @@ export interface operations {
                             version: number | null;
                             state: string | null;
                             canStart: boolean;
+                            qrRequired?: boolean;
+                            verifiedDeviceIds?: string[];
                             summary: {
                                 total: number;
                                 required: number;
@@ -2822,6 +3368,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        qrRequired?: boolean;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -2994,6 +3541,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        qrRequired?: boolean;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -3240,6 +3788,7 @@ export interface operations {
                     locationId: string | null;
                     code: string;
                     name: string;
+                    qrCode?: string;
                 };
             };
         };
@@ -3325,8 +3874,10 @@ export interface operations {
                     locationId: string | null;
                     code: string;
                     name: string;
+                    qrCode?: string;
                     active: boolean;
                     expectedVersion: number;
+                    qrChangeReason?: string;
                 };
             };
         };
@@ -3883,6 +4434,7 @@ export interface operations {
                     "application/json": {
                         /** Format: uuid */
                         id: string;
+                        displayName: string;
                         /** @enum {string} */
                         roleCode: "OPERATOR" | "SUPERVISOR" | "TECHNICIAN" | "MANAGER" | "ADMIN";
                         plantIds: string[];

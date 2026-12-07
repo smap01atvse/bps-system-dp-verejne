@@ -970,3 +970,139 @@ dialog::backdrop {
 }
 .plan-complete > strong { font-size: 2.5rem; }
 .plan-complete h2 { font-size: 1.125rem; }
+
+.qr-video{display:block;width:100%;max-width:360px;max-height:240px;background:#eef2f6;margin:12px 0}.field-photo{max-width:100%;max-height:60vh;object-fit:contain}.device-resources{border-top:1px solid #dde3eb;padding-top:16px;margin-top:16px}.device-resources .field,.notice .field{display:grid;gap:6px;margin:12px 0}
+
+/* I2: reference QR dialog and photo composition from P. Kuricová. */
+.qr-dialog{width:min(430px,calc(100vw - 32px));padding:22px 30px 24px;color:var(--efg-grey);border-radius:8px}
+.qr-dialog .modal-heading{position:static;margin:0 0 8px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.qr-dialog .modal-heading h2{font-size:1rem;color:var(--efg-grey);font-weight:600}
+.qr-dialog .modal-heading .icon{font-size:1.7rem;min-width:44px;padding:0}
+.qr-device-name{text-align:center;font-size:.8rem;margin:10px 0 12px}
+.qr-target{width:230px;aspect-ratio:1;margin:0 auto;position:relative;overflow:hidden;background:white}
+.qr-target .qr-video{width:100%;height:100%;max-height:none;max-width:none;object-fit:cover;margin:0;background:transparent}
+.qr-corners{position:absolute;inset:0;width:100%;height:100%;color:var(--efg-blue);pointer-events:none}
+.qr-instruction{text-align:center;font-size:.75rem;margin:14px 0 2px}
+.qr-camera-action{display:flex;flex-direction:column;align-items:center;margin:auto;background:none!important;color:var(--efg-blue);font-size:.75rem;font-weight:600;padding:4px 16px}
+.qr-camera-action svg{width:25px;height:25px}
+.qr-fallback{margin-top:12px;font-size:.75rem;border-top:1px solid #eee;padding-top:8px}
+.qr-fallback summary{cursor:pointer;min-height:32px;text-align:center}
+.qr-fallback .field{font-size:.8rem}
+.control-photos{border-top:1px solid var(--line);margin-top:24px;padding-top:15px}
+.control-photos h3{font-size:1rem;color:var(--efg-grey);font-weight:600;margin:0 0 12px}
+.photo-layout{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.reference-photo,.photo-upload-box{min-width:0;min-height:176px;height:176px;border:2px solid var(--line);background:#f2f2f2}
+.photo-preview{display:block;border:0!important;background:none!important;padding:0;width:100%;height:100%;border-radius:0;min-height:0}
+.photo-preview img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:.75rem}
+.photo-placeholder svg{width:32px;height:32px;color:var(--efg-blue)}
+.photo-upload-box{display:flex;flex-direction:column;justify-content:center;position:relative}
+.photo-upload-status{position:relative;z-index:1;text-align:center;font-size:.75rem;padding:12px 10px;color:var(--efg-grey);background:#f2f2f2ed}
+.photo-actions{position:relative;display:flex;justify-content:space-evenly;margin:0 18px;border-top:1px solid var(--line);padding-top:12px;background:#f2f2f2ed}
+.photo-actions button{display:flex;flex-direction:column;align-items:center;gap:8px;background:none!important;color:var(--efg-blue);border:0;padding:4px 8px;font-weight:600;font-size:.875rem}
+.photo-actions svg{width:32px;height:32px}
+.pending-photo-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-thumbnails{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.photo-thumb{width:108px;position:relative;border:1px solid var(--line);padding:0;background:white;color:var(--efg-grey);border-radius:0;overflow:hidden}
+.photo-thumb>img{display:block;width:100%;height:70px;object-fit:cover}
+.photo-thumb>span{font-size:.65rem;display:block;padding:5px}
+.photo-thumb .remove-photo{position:absolute;right:0;top:0;min-height:32px;min-width:32px;padding:0;background:white;color:var(--efg-grey);font-size:1.25rem}
+.photo-save-hint,.device-document-links{font-size:.75rem;margin:12px 0}
+.device-document-links summary{min-height:32px;cursor:pointer}
+.photo-lightbox{width:min(1000px,calc(100vw - 32px))}
+.photo-lightbox>img{max-width:100%;max-height:70vh;display:block;margin:auto;object-fit:contain}
+.media-form .field textarea{min-height:52px;height:52px;border-radius:0}
+.media-form[data-outcome=INFO] textarea{border-color:var(--efg-red);background:#faf4f7}
+.media-form .outcome-heading{border-top:1px solid var(--line);padding-top:18px}
+.media-form .outcome-choice{font-size:1rem!important}
+.media-form .outcome-hint,.media-form>.hint{font-size:.8rem}
+.media-form .inline-task-history{margin-top:20px}
+.media-form .outcome-options{gap:18px}
+@media(max-width:600px){.photo-layout{gap:12px}.reference-photo,.photo-upload-box{height:148px;min-height:148px}.photo-actions{margin:0 6px;padding-top:8px}.photo-actions button{font-size:.7rem;padding:4px}.photo-actions svg{width:26px;height:26px}.qr-dialog{padding:20px}.qr-target{width:min(230px,100%)}.media-form .outcome-options{gap:8px}.photo-thumb{width:88px}}
+@media(max-width:370px){.photo-layout{grid-template-columns:1fr}}
+
+.media-dialog{width:min(860px,calc(100vw - 48px));padding:28px 32px}
+.media-dialog .modal-heading{top:-28px;margin-bottom:12px;padding-bottom:12px}
+.media-dialog .modal-heading h2{font-size:1rem}
+.media-dialog .execution-meta{font-size:.75rem;margin-bottom:12px}
+.media-dialog .information-heading,.media-dialog .outcome-heading{font-size:1rem;margin:12px 0 8px}
+.media-dialog .instructions{font-size:.8rem;margin-bottom:12px;line-height:1.4}
+.media-dialog .result-form{padding-top:0;border-top:0}
+.media-dialog .field{font-size:.875rem}
+.media-dialog .result-form .form-actions{bottom:-28px;padding-top:14px}
+.media-dialog .inline-task-history>summary{font-size:1rem}
+.media-dialog .outcome-choice input{width:22px;height:22px}
+.photo-thumb .remove-photo{min-height:44px;min-width:44px}
+@media(max-width:600px){.media-dialog{width:calc(100vw - 24px);padding:20px}.media-dialog .modal-heading{top:-20px}.media-dialog .result-form .form-actions{bottom:-20px}.media-dialog .outcome-choice{flex:1 1 42%;font-size:.875rem!important}}
+/* A fieldset's native min-content size must not widen the dialog around history tables. */
+.result-form fieldset{min-inline-size:0;max-width:100%}
+.media-form,.media-form .table-scroll{min-width:0;max-width:100%}
+.media-form textarea{max-width:100%}
+.qr-fallback summary,.device-document-links summary{min-height:44px}
+/* I2 technical view: the design places scanning beside the daily device list. */
+.technical-plan-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,24%);gap:48px;align-items:start}
+.technical-plan-layout>.panel{min-width:0;background:white;border:1px solid var(--line);border-radius:14px}
+.plan-qr-rail{padding:24px 0;position:sticky;top:20px}
+.plan-scan-button{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;padding:0 8px;background:none!important;border:0;color:var(--efg-grey);font-size:.875rem;font-weight:600}
+.plan-scan-button>svg,.plan-scan-button>.qr-scan-icon{width:100%;height:auto;max-width:280px}
+.plan-scan-button:hover:not(:disabled){color:var(--efg-blue)}
+.device-locked>summary{color:var(--efg-grey)}
+.device-locked>summary:hover{color:var(--efg-blue)}
+.device-qr-mark{display:inline-flex;align-items:center;margin-left:12px;color:var(--efg-blue)}
+.device-qr-mark svg,.device-qr-mark>.qr-scan-icon{width:24px;height:24px}
+.scan-group-choice{display:flex;flex-direction:column;gap:12px;font-size:.875rem}
+.scan-group-choice p{margin:4px 0}
+.scan-group-choice>button{text-align:left;white-space:normal}
+.qr-scanner:not(:has(.qr-device-name)) .qr-target{margin-top:24px}
+.control-instructions{font-size:.75rem;color:var(--efg-grey);margin:0 0 10px}
+.control-instructions summary{min-height:44px;display:flex;align-items:center;cursor:pointer;gap:6px}
+.control-instructions summary::before{content:'›';font-size:1.1rem}
+.control-instructions[open] summary::before{transform:rotate(90deg)}
+.control-instructions p{font-size:.875rem;margin:0 0 12px}
+.required-value-hint{color:var(--efg-red);font-size:.7rem;text-align:right;margin:-4px 0 16px}
+.media-dialog .control-photos{margin-top:18px;padding-top:12px}
+.media-dialog .control-photos h3{font-size:.875rem}
+.media-dialog .photo-layout{gap:32px}
+.media-dialog .photo-upload-status{font-weight:600}
+.media-dialog .inline-task-history{margin-top:18px;padding-top:12px}
+.media-dialog .task-history-table th{font-size:.75rem;font-weight:700}
+.media-dialog .task-history-table td{font-size:.75rem;font-weight:600}
+@media(max-width:800px){.technical-plan-layout{grid-template-columns:minmax(0,1fr);gap:12px}.plan-qr-rail{grid-row:1;position:static;padding:0;justify-self:end}.plan-scan-button{flex-direction:row;gap:10px;min-height:44px;padding:4px 0}.plan-scan-button>svg,.plan-scan-button>.qr-scan-icon{width:64px;height:64px}.media-dialog .photo-layout{gap:20px}}
+@media(max-width:450px){.media-dialog .photo-layout{gap:12px}.media-dialog .photo-actions{margin:0 6px}.media-dialog .photo-actions button{font-size:.7rem}.media-dialog .control-instructions{margin-bottom:4px}}
+.device-editor{width:min(600px,calc(100vw - 32px));padding:28px 32px;color:var(--efg-grey)}
+.device-editor .modal-heading h2{font-size:1.125rem;color:var(--efg-grey)}
+.device-editor .modal-heading h2::before{content:'';display:inline-block;width:28px;height:28px;margin-right:10px;background:url('/icons/upravit_blue.svg') center/contain no-repeat;filter:grayscale(1);vertical-align:middle}
+.device-editor .field{font-size:.8rem;font-weight:600;margin:12px 0}
+.device-editor .field input,.device-editor .field select{border:2px solid var(--line);border-radius:0;background:#f2f2f2;min-height:54px;font-size:.875rem}
+.device-extra-fields{font-size:.8rem}
+.device-extra-fields>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.device-field-note{font-size:.75rem;margin:8px 0;color:var(--efg-grey)}
+.device-editor .form-actions{justify-content:flex-end}
+@media(max-width:600px){.device-editor{padding:20px}.device-editor fieldset{min-inline-size:0}}
+.device-extra-fields>summary::before{content:'›';margin-right:8px;font-size:1.1rem}
+.device-extra-fields[open]>summary::before{transform:rotate(90deg)}
+
+/* Identita musí zůstat čitelná i na sdíleném tabletu. */
+.account-identity{display:flex;flex-direction:column;gap:2px;max-width:220px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.account-identity strong{font-size:inherit;font-weight:600}
+.account-identity small{font-size:.75em;font-weight:400}
+
+/* Pilot I1 feedback carried into I2: separate touch targets. */
+@media (pointer: coarse), (max-width: 1024px) {
+  .pagination { gap: 8px; flex-wrap: wrap; }
+  .pagination > span { gap: 8px; }
+  .pagination button { width: 48px; height: 48px; }
+}
+
+/* I2 camera capture uses a live preview on both desktop and tablet. */
+.photo-camera-dialog{width:min(760px,calc(100vw - 32px))}
+.photo-camera-video{display:block;width:100%;max-height:60dvh;object-fit:contain;background:#111}
+@media(min-width:801px) and (max-width:1100px){.technical-plan-layout{gap:24px}}
+
+/* I2: quiet final state of the technical view, without a plant logo. */
+.plan-finished{min-height:320px;padding:48px 32px;background:#e5ecf3;border-radius:14px;color:var(--efg-blue);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:26px}
+.plan-finished>strong{font-size:2.5rem;font-weight:700;line-height:1.2}
+.plan-finished>p{font-size:1.125rem;font-weight:700;line-height:1.5;margin:0;max-width:38em}
+.plan-previous-submissions{margin-top:16px;font-size:.8rem}
+.plan-qr-rail:has(button:disabled){opacity:.45}
+@media(max-width:800px){.technical-plan-layout:has(.plan-finished) .plan-qr-rail{grid-row:auto}.plan-finished{min-height:260px;padding:32px 20px}.plan-finished>strong{font-size:2rem}.plan-finished>p{font-size:1rem}}

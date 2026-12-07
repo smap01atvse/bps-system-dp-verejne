@@ -1,4 +1,10 @@
 import {
+  getLocal,
+  putLocal,
+  clearAccount,
+  localEntries,
+} from "../../features/fieldwork/local-store";
+import {
   PublicClientApplication,
   InteractionRequiredAuthError,
 } from "@azure/msal-browser";
@@ -35,10 +41,69 @@ export async function login(): Promise<void> {
   if (!msal) throw new Error("Přihlášení není nakonfigurováno.");
   await msal.loginRedirect({ scopes });
 }
+export function accountKey(): string {
+  const a = msal?.getActiveAccount();
+  return a ? `${a.tenantId}/${a.localAccountId}` : "";
+}
 export async function logout(): Promise<void> {
+  if (
+    (await localEntries(accountKey(), "pending:")).length &&
+    !window.confirm(
+      "Odhlášením se smažou neodeslané koncepty z tohoto zařízení. Pokračovat?",
+    )
+  )
+    return;
+  await clearAccount(accountKey());
   await msal?.logoutRedirect();
 }
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const account = accountKey();
+  const cacheable =
+    (!init.method || init.method === "GET") &&
+    (/^\/(me|plants)$/.test(path) ||
+      /^\/plants\/[^/]+\/plan\?/.test(path) ||
+      /^\/executions\/[^/]+(?:\/device-verifications)?$/.test(path));
+  try {
+    return await request<T>(path, init).then(async (value) => {
+      if (account === accountKey()) {
+        if (cacheable)
+          await putLocal(account, `cache:${path}`, value).catch(() => {});
+        else if (
+          init.method === "POST" &&
+          /^\/executions\/[^/]+\/device-verifications$/.test(path)
+        )
+          await putLocal(account, `cache:${path}`, value).catch(() => {});
+        else if (
+          (init.method === "POST" || init.method === "PATCH") &&
+          /^\/executions\/[^/]+\/(results|complete|reopen)$/.test(path)
+        )
+          await putLocal(
+            account,
+            `cache:${path.replace(/\/[^/]+$/, "")}`,
+            value,
+          ).catch(() => {});
+      }
+      return value;
+    });
+  } catch (e) {
+    if (
+      cacheable &&
+      account === accountKey() &&
+      (e instanceof TypeError ||
+        (e instanceof DOMException && e.name === "TimeoutError"))
+    ) {
+      const cached = await getLocal<T>(account, `cache:${path}`).catch(
+        () => undefined,
+      );
+      if (cached !== undefined) {
+        window.dispatchEvent(new Event("bps-offline-read"));
+        return cached;
+      }
+    }
+    throw e;
+  }
+}
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!msal?.getActiveAccount()) throw new Error("Přihlaste se znovu.");
   let token: string;
   try {
@@ -49,9 +114,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       })
     ).accessToken;
   } catch (e) {
-    if (e instanceof InteractionRequiredAuthError) {
+    if (navigator.onLine && e instanceof InteractionRequiredAuthError) {
       await msal.acquireTokenRedirect({ scopes });
     }
+    if (!navigator.onLine)
+      throw new TypeError("Bez spojení nelze obnovit relaci.");
     throw new Error("Relace vypršela. Přihlaste se znovu.");
   }
   const response = await fetch(`/api${path}`, {

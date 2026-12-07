@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   Body,
   Controller,
@@ -47,7 +48,18 @@ export class ExecutionWorkflow {
       if (!e) throw new NotFoundException();
       const plant = await accessiblePlant(tx, a, e.plantId);
       const today = businessDate(this.clock.now(), plant.timeZone);
+      const requestHash = createHash("sha256").update(JSON.stringify(dto)).digest("hex");
+      if (dto.operationId) {
+        if(e.performerId!==a.id) throw new NotFoundException();
+        const receipt=await tx.syncReceipt.findUnique({where:{id:dto.operationId}});
+        if(receipt){
+          if(receipt.executionId!==id||receipt.actorId!==a.id||receipt.requestHash!==requestHash)throw new ConflictException("OPERATION_REUSED");
+          return this.executions.view(e,plant.timeZone,this.clock.now(),a.id);
+        }
+      }
       assertMutable(e, a.id, dto.expectedVersion, today, "DRAFT");
+      if (dto.capturedAt && (businessDate(new Date(dto.capturedAt),plant.timeZone)!==today || Date.parse(dto.capturedAt)>this.clock.now().getTime()+120000 || Date.parse(dto.capturedAt)<e.startedAt.getTime()-120000))
+        throw new ConflictException("INVALID_OBSERVATION_DAY");
       // Rights → execution → devices in stable order, also used by submission.
       const deviceIds = [
         ...new Set(
@@ -60,8 +72,11 @@ export class ExecutionWorkflow {
             .map((o) => o.deviceId),
         ),
       ].sort();
-      for (const deviceId of deviceIds)
+      for (const deviceId of deviceIds) {
         await tx.$queryRaw`SELECT id FROM dbo.Device WITH (UPDLOCK,HOLDLOCK) WHERE id=${deviceId}`;
+        if(e.qrRequired && !await tx.deviceVerification.findUnique({where:{executionId_deviceId:{executionId:id,deviceId}}}))
+          throw new ConflictException("QR_REQUIRED");
+      }
       for (const i of dto.items) {
         const o = e.taskOccurrences.find(
           (o) => o.id.toLowerCase() === i.occurrenceId.toLowerCase(),
@@ -136,7 +151,7 @@ export class ExecutionWorkflow {
           numericValue: number,
           readingId,
           retainedReadingId: readingId ?? retainedId,
-          observedAt: i.outcome ? (previous?.observedAt ?? now) : null,
+          observedAt: i.outcome ? (previous?.observedAt ?? (dto.capturedAt ? new Date(dto.capturedAt) : now)) : null,
           receivedAt: now,
         };
         await tx.inspectionResult.upsert({
@@ -170,6 +185,7 @@ export class ExecutionWorkflow {
         { items: dto.items, version: dto.expectedVersion + 1 },
         plant.id,
       );
+      if(dto.operationId)await tx.syncReceipt.create({data:{id:dto.operationId,executionId:id,actorId:a.id,requestHash}});
       const saved = await tx.dailyGroupExecution.findUniqueOrThrow({
         where: { id },
         include: executionInclude,

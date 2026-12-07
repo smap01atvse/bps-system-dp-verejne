@@ -8,6 +8,8 @@ BPS vymezuje provozní rozsah. Zařízení může mít lokaci, kontrola spojuje 
 
 Odeslaný report zachovává výsledky i potřebné údaje katalogu. Odečet motohodin má vlastní historii oprav. Audit a databázová omezení chrání dříve uložené záznamy. UUID je identifikátor; čas vzniku se zjišťuje z příslušného časového sloupce.
 
+Fotografie jsou uloženy binárně v `FieldAttachment.content`, dokumentace odkazem v `DeviceDocument.url`. `DeviceVerification` eviduje ověření zařízení a `SyncReceipt` chrání opakované požadavky před duplicitou.
+
 ## Migrační řada
 
 | Název | Datum v identifikátoru | Přírůstek |
@@ -23,8 +25,9 @@ Odeslaný report zachovává výsledky i potřebné údaje katalogu. Odečet mot
 | `202607060009_ui_catalog` | 2026-07-06 | I1 |
 | `202607080010_schedule_exceptions` | 2026-07-08 | I1 |
 | `202607090011_future_task_version_correction` | 2026-07-09 | I1 |
+| `202607190012_fieldwork` | 2026-07-19 | I2 |
 
-Na konci I1 obsahuje schéma 11 migrací. Datum uvedené v tabulce je součástí identifikátoru migrace. Přehled [migrací](../verification/migrace.csv) zahrnuje kontrolní součty.
+Na konci I2 obsahuje schéma 12 migrací. Datum uvedené v tabulce je součástí identifikátoru migrace. Přehled [migrací](../verification/migrace.csv) zahrnuje kontrolní součty.
 
 ## Aktualizace
 

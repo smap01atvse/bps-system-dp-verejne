@@ -11,3 +11,11 @@ Uložené výsledky jsou koncepty do dokončení a odeslání. Prázdné povinn�
 ## Motohodiny a správa
 
 Motohodiny mají vlastní odečet. Oprava vyžaduje důvod a zachovává předchozí hodnotu. Definice kontroly je verzovaná; změna katalogu nepřepisuje historické výsledky. Správa podle role umožňuje upravovat zařízení, okruhy, přiřazení a účinné verze kontrol. Výjimka Proveď zítra mění plán podle pravidel výskytu, ne historii provedené práce.
+
+## QR, fotografie a výpadek
+
+Zařízení se ověřuje aktuálním QR štítkem. Kamera načte kód, při potížích lze kód ze štítku opsat. Neplatný kód správné zařízení neodemkne. Kontrolní snímek lze pořídit kamerou nebo vložit ze složky; po uložení a odeslání je dostupný v reportu. Referenční fotografie a dokumentace pomáhají s orientací.
+
+Při výpadku musí být výkon již otevřený a potřebné zařízení ověřené. Rozpracovaný formulář se uchová místně. Po návratu spojení se provede synchronizace a případný konflikt se řeší podle aktuálního stavu serveru. Nové ověření a fotografie potřebují síť. Místní kopie není záloha databáze.
+
+Vyplněné okruhy lze vybírat k odeslání přímo pod plánem. Po odeslání veškeré vlastní práce se zobrazí závěrečná karta. Dříve dokončené okruhy se odesílají pod původním provozním dnem; tento postup neslouží k doplňování starých rozpracovaných kontrol.

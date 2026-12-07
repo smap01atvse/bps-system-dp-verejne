@@ -216,6 +216,23 @@ export async function verifyHttpSql(db: Database, identity: Identity) {
       otherToken,
       403,
     );
+    // I2 requires QR verification on every newly started execution. Keep the
+    // HTTP regression on the same public workflow as the production client.
+    assert.equal(run.qrRequired, true);
+    await call(
+      "PATCH",
+      `/executions/${run.id}/results`,
+      { expectedVersion: run.version, items: [infoItem] },
+      operatorToken,
+      409,
+    );
+    const verified = await call<Out<"verifyDeviceQr">>(
+      "POST",
+      `/executions/${run.id}/device-verifications`,
+      { deviceId: device.id, code: device.qrIdentifier },
+      operatorToken,
+    );
+    assert.ok(verified.deviceIds.includes(device.id));
     run = await call(
       "PATCH",
       `/executions/${run.id}/results`,

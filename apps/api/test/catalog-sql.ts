@@ -74,6 +74,26 @@ export async function verifyCatalogSql(db: Database, identity: Identity) {
   assert.equal(changed.qrIdentifier, device.qrIdentifier);
   assert.equal(changed.qrCode, device.qrCode);
   assert.equal(device.qrCode, "I10500001");
+  const ownLocation = await management.createLocation(identity, {
+    plantId: plant.id, code: "OWN", name: "Own location",
+  });
+  const moved = await service.updateDevice(supervisorIdentity, device.id, {
+    locationId: ownLocation.id, code: changed.code, name: changed.name,
+    active: changed.active, expectedVersion: changed.version,
+  });
+  assert.equal(moved.locationId, ownLocation.id);
+  assert.equal(moved.plantId, plant.id);
+  const cleared = await service.updateDevice(supervisorIdentity, device.id, {
+    locationId: null, code: moved.code, name: moved.name,
+    active: moved.active, expectedVersion: moved.version,
+  });
+  assert.equal(cleared.locationId, null);
+  assert.equal(cleared.plantId, plant.id);
+  await assert.rejects(service.updateDevice(supervisorIdentity, device.id, {
+    locationId: location.id, code: cleared.code, name: cleared.name,
+    active: cleared.active, expectedVersion: cleared.version,
+  }));
+  assert.equal((await db.device.findUniqueOrThrow({ where: { id: device.id } })).version, cleared.version);
   const pair = await Promise.all(["QR_A","QR_B"].map(code=>service.createDevice(supervisorIdentity,{
     plantId:plant.id,locationId:null,code,name:code,
   })));

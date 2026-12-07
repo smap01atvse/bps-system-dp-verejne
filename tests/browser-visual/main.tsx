@@ -11,10 +11,8 @@ createRoot(document.getElementById("root")!).render(
     <Dashboard
       me={{
         id: "u1",
-        roleCode:
-          new URLSearchParams(window.location.search).get("role") === "ADMIN"
-            ? "ADMIN"
-            : "OPERATOR",
+        displayName: "Testovací operátor",
+        roleCode: new URLSearchParams(window.location.search).get("role") === "ADMIN" ? "ADMIN" : "OPERATOR",
         plants: [plant],
       }}
     />

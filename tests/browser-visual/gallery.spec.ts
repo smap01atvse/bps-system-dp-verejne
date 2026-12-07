@@ -34,7 +34,7 @@ test("catalog filters, real task history and tomorrow confirmation stay usable",
 async function noOverflow(page: import("@playwright/test").Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(await page.locator("[role=alert]").count()).toBe(0);
-  expect(await page.locator("img").evaluateAll(images => images.every(i => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  await expect.poll(() => page.locator("img").evaluateAll(images => images.every(i => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
 }
 test("all I1 administration pages render without page overflow on desktop, tablet and mobile", async ({page}) => {
   test.setTimeout(90000);

@@ -21,4 +21,6 @@ sudo journalctl -u bps-api -n 100 --no-pager
 
 Ověří se přihlášení, `/api/me`, správná BPS, vyplnění a odeslání reportu a historie. Readiness potvrzuje dostupnost DB, přejímka aplikace zahrnuje další pracovní scénáře. Sledují se chyby API, kapacita DB a platnost certifikátů. Do logů nepatří hesla ani tokeny.
 
+Při kontrole se ověří také fyzická kamera, QR, fotografie a návrat spojení. Provoz musí používat HTTPS a oprávnění kamery.
+
 Při návratu k předchozí verzi musí být web, API a schéma kompatibilní. DB se nevrací automaticky ani resetem. Postup obnovy popisuje [OBNOVA.md](OBNOVA.md).

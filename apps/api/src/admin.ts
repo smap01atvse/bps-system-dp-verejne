@@ -49,6 +49,7 @@ export class AdminService {
   me(identity: Identity) {
     return this.run(identity, false, async (tx, actor) => ({
       ...actor,
+      displayName: (await tx.user.findUniqueOrThrow({ where: { id: actor.id }, select: { displayName: true } })).displayName,
       plants: await tx.plant.findMany({
         where: {
           active: true,

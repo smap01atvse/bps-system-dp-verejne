@@ -226,6 +226,7 @@ model Inspection {
 }
 
 model DailyGroupExecution {
+  qrRequired Boolean @default(false)
   id                  String              @id @default(uuid()) @db.UniqueIdentifier
   plantId             String              @db.UniqueIdentifier
   taskGroupId         String              @db.UniqueIdentifier
@@ -309,4 +310,44 @@ model InspectionResult {
   deviceReading  DeviceReading? @relation("InspectionResultDeviceReadingreadingId", fields: [readingId, deviceId], references: [id, deviceId], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([occurrenceId, deviceId])
+}
+
+// I2: append-only verification, files and idempotency receipts.
+model DeviceVerification {
+  id String @id @default(uuid()) @db.UniqueIdentifier
+  executionId String @db.UniqueIdentifier
+  deviceId String @db.UniqueIdentifier
+  actorId String @db.UniqueIdentifier
+  verifiedAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+  @@unique([executionId, deviceId])
+}
+model FieldAttachment {
+  id String @id @db.UniqueIdentifier
+  deviceId String @db.UniqueIdentifier
+  occurrenceId String? @db.UniqueIdentifier
+  kind String @db.NVarChar(16)
+  title String @db.NVarChar(160)
+  mime String @db.NVarChar(40)
+  content Bytes @db.VarBinary(Max)
+  sha256 String @db.Char(64)
+  actorId String @db.UniqueIdentifier
+  createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+  @@index([deviceId, kind])
+  @@index([occurrenceId])
+}
+model DeviceDocument {
+  id String @id @db.UniqueIdentifier
+  deviceId String @db.UniqueIdentifier
+  title String @db.NVarChar(160)
+  url String @db.NVarChar(2000)
+  actorId String @db.UniqueIdentifier
+  createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
+  @@index([deviceId])
+}
+model SyncReceipt {
+  id String @id @db.UniqueIdentifier
+  executionId String @db.UniqueIdentifier
+  actorId String @db.UniqueIdentifier
+  requestHash String @db.Char(64)
+  createdAt DateTime @default(dbgenerated("SYSUTCDATETIME()")) @db.DateTime2
 }

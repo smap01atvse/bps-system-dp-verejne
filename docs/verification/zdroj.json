@@ -1,10 +1,10 @@
 {
-  "iterace": "I1",
-  "rozsah_schematu": "001–011",
-  "obdobi": "22. 6.–14. 7. 2026",
-  "zdroj_pro_technickou_kontrolu": "BPS_I1-11_13_source(2) (Kopie)(1).zip",
-  "sha256_schema": "a958fb1c37bfe743b8a5cf5a17eb820670ec662088d427eb335c4721cde26e94",
-  "sha256_openapi": "8498ebcbdbb851987d2d2ad5c73df633d2c79cefd0813013d13b3d7daec09e40",
+  "iterace": "I2",
+  "rozsah_schematu": "001–012",
+  "obdobi": "15. 7.–28. 7. 2026",
+  "zdroj_pro_technickou_kontrolu": "zdroj I2 se schématem 001–012",
+  "sha256_schema": "fab7ff4ada3fac0b91d39089900ddf6e94d6108ed4f9de60c74b6d80043c10b1",
+  "sha256_openapi": "169da4445ea04ba9a418908d97124ef8581a22813134f0a9b3a15bab15e2fb40",
   "modely": [
     "Role",
     "User",
@@ -23,6 +23,10 @@
     "DailyGroupExecution",
     "TaskOccurrence",
     "DeviceReading",
-    "InspectionResult"
+    "InspectionResult",
+    "DeviceVerification",
+    "FieldAttachment",
+    "DeviceDocument",
+    "SyncReceipt"
   ]
 }

@@ -1,3 +1,4 @@
+import { DeviceResources } from "../fieldwork/DeviceResources";
 import { useEffect, useState } from "react";
 import { getInspection } from "../../shared/api/api-client";
 import { Modal, ErrorMessage } from "../../shared/components/ui";
@@ -99,6 +100,7 @@ export function InspectionDetail({
                         </td>
                         <td className="instructions">
                           {item.result?.comment ?? "—"}
+                          {g.qrRequired&&item.occurrenceId&&<DeviceResources deviceId={item.deviceId} occurrenceId={item.occurrenceId}/>}
                         </td>
                       </tr>
                     ))}

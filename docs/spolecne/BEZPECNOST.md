@@ -10,4 +10,6 @@ Vstupy se validují na API. Zápisy používají transakce, očekávanou verzi, 
 
 Konfigurace a tajné hodnoty se ukládají mimo Git. Závislosti se instalují podle lockfile; po změně se opakují testy a kontrola `npm audit`. Nevynucují se neověřené hlavní aktualizace přes audit fix --force. Prohlížečové testovací identity patří jen do testovacího prostředí.
 
+QR je statický štítek, který lze zkopírovat. Server ověřuje oprávnění a zařízení v kontextu výkonu. Offline operace se znovu kontrolují po připojení; místní úložiště je oddělené identitou. Přílohy mají autorizované čtení a validaci obrazových dat.
+
 Nastavení přihlášení: [ENTRA_SETUP.md](ENTRA_SETUP.md). Výsledky zkoušek: [TESTOVANI.md](TESTOVANI.md).

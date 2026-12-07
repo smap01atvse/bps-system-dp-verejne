@@ -56,6 +56,7 @@ export class ExecutionsService {
     const items = activeOccurrences(execution).map(occurrenceView);
     return {
       id: execution.id,
+      qrRequired: execution.qrRequired ?? false,
       plantId: execution.plantId,
       taskGroupId: execution.taskGroupId,
       groupName: execution.groupName,
@@ -118,6 +119,11 @@ export class ExecutionsService {
         where: { plantId: id, businessDate: day },
         include: executionInclude,
       });
+      const qrExecutionIds = executions.filter(e => e.qrRequired && e.performerId === a.id).map(e => e.id);
+      const verified = qrExecutionIds.length ? await tx.deviceVerification.findMany({
+        where: { executionId: { in: qrExecutionIds }, actorId: a.id },
+        select: { executionId: true, deviceId: true },
+      }) : [];
       const planned = [];
       for (const group of groups) {
         const execution = executions.find((e) => e.taskGroupId === group.id);
@@ -189,6 +195,8 @@ export class ExecutionsService {
             status === "ASSIGNED" &&
             assignment?.performerId === a.id &&
             items.length > 0,
+          qrRequired: execution ? execution.qrRequired === true : true,
+          verifiedDeviceIds: execution ? verified.filter(v => v.executionId === execution.id).map(v => v.deviceId) : [],
           summary: summarize(items),
           items,
         });
@@ -265,6 +273,7 @@ export class ExecutionsService {
           performerId: a.id,
           groupName: group.name,
           startedAt: now,
+          qrRequired: true,
         },
       });
       const occurrences: Prisma.TaskOccurrenceCreateManyInput[] = due.map(

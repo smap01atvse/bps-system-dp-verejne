@@ -1,8 +1,8 @@
-# Architektura I1
+# Architektura I2
 
 Aplikace je modulární monolit s odděleným webovým klientem a serverovým API. React a Vite zajišťují web, NestJS aplikační služby a Prisma přístup k SQL Serveru nebo Azure SQL. Projekt používá TypeScript, Node.js 24 a npm workspaces. Přihlášení zajišťuje Microsoft Entra ID přes MSAL; API ověřuje token a oprávnění u konkrétních dat.
 
-Vydání I1 poskytuje správu katalogu, plánování, přiřazení, vyplnění a odeslání kontrol, reporty a motohodiny. Web a API se sestavují odděleně a nasazují společně s odpovídajícím schématem.
+Vydání I2 poskytuje správu a provádění kontrol včetně QR, fotografií, dokumentace a místní fronty při výpadku. Web a API se sestavují odděleně a nasazují společně s odpovídajícím schématem.
 
 ## Členění projektu
 
@@ -19,3 +19,7 @@ Vydání I1 poskytuje správu katalogu, plánování, přiřazení, vyplnění a
 | `deploy/ubuntu` | Šablony nginx a API služby |
 
 Prohlížeč komunikuje přes HTTPS s nginx. Ten poskytuje sestavené soubory webu a předává `/api` neveřejnému backendu. Doménová pravidla a přístup k BPS vynucuje server. Zápisy používají transakce a očekávanou verzi; konflikty se řeší načtením aktuálního stavu. Kontrakt je v [OpenAPI](../openapi.json).
+
+## Práce bez spojení
+
+IndexedDB uchovává rozepsané formuláře a nepotvrzené operace. Po připojení se znovu ověří oprávnění a zápis. Fotografie a nové ověření zařízení potřebují síť. Service worker zpřístupňuje statické soubory aplikace, ne databázovou zálohu.

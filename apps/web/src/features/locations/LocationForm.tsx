@@ -55,7 +55,7 @@ export function LocationForm({
               defaultValue={item?.code}
               required
               maxLength={32}
-              pattern="[A-Za-z0-9_-]+"
+              pattern={"[A-Za-z0-9_\\-]+"}
             />
           </Field>
           <Field label="Název">
